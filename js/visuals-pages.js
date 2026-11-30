@@ -639,6 +639,81 @@
     return out;
   };
 
+  PROJECT_VIZ['twelfth-player'] = function () {
+    const out = h('<div class="vz-after"></div>');
+    out.append(stats([
+      { to: 3, label: 'person research team' },
+      { to: 3, label: 'factors studied', cls: 's-green' },
+      { to: 15, label: 'hours · 3 h × 5 weeks (computed)', cls: 's-amber' },
+      { text: '11th', sm: 1, label: 'grade', cls: 's-violet' }
+    ]));
+
+    /* interactive scene: same foul, different context */
+    const sc = card({ eyebrow: 'Interactive · the idea behind the study', title: 'The same foul, three different contexts',
+      sub: 'A referee sees an identical challenge. What changes is everything around it. Switch the three factors the project studies and watch the scene change; the challenge itself never does.',
+      body: `<div class="vz-tp">
+        <div class="vz-tp-ctl">
+          <div class="vz-range"><label>Crowd pressure <output id="tpc">Quiet</output></label><input type="range" id="tpci" min="0" max="2" step="1" value="0"></div>
+          <div><div class="vz-tp-l">Team loyalty</div><div class="vz-seg" role="group" aria-label="Team loyalty"><button type="button" data-t="neutral" aria-pressed="true">Neutral</button><button type="button" data-t="home" aria-pressed="false">Home side</button><button type="button" data-t="away" aria-pressed="false">Away side</button></div></div>
+          <div><div class="vz-tp-l">Match context</div><div class="vz-seg" role="group" aria-label="Match context"><button type="button" data-m="early" aria-pressed="true">Early, 0–0</button><button type="button" data-m="late" aria-pressed="false">Late, 1–1</button><button type="button" data-m="final" aria-pressed="false">Final minute, trailing</button></div></div>
+        </div>
+        <div class="vz-tp-scene"><svg viewBox="0 0 360 220" role="img" aria-label="A football pitch with a challenge and a referee, surrounded by a crowd">
+          <rect width="360" height="220" rx="14" fill="#1f5a3a"/>
+          <g class="crowd"></g>
+          <g fill="none" stroke="#f4efe0" stroke-width="1.6" opacity=".8"><rect x="50" y="36" width="260" height="148" rx="3"/><line x1="180" y1="36" x2="180" y2="184"/><circle cx="180" cy="110" r="22"/></g>
+          <g class="pl"><circle cx="160" cy="112" r="7" fill="#5f86e0" stroke="#fff" stroke-width="1.5"/><circle cx="176" cy="104" r="7" fill="#e0745f" stroke="#fff" stroke-width="1.5"/></g>
+          <path d="M163 110 L172 106" stroke="#fff" stroke-width="2" stroke-dasharray="2 2"/>
+          <circle cx="198" cy="132" r="7" fill="#171a22" stroke="#e8c46a" stroke-width="2"/>
+          <text x="198" y="152" font-size="8" fill="#f4efe0" text-anchor="middle" font-family="DM Mono,monospace">REFEREE</text>
+          <g class="flag"><rect x="52" y="38" width="20" height="12" rx="2" fill="#5f86e0"/></g>
+          <text class="clock" x="308" y="30" font-size="11" fill="#f4efe0" text-anchor="end" font-family="DM Mono,monospace" font-weight="500"></text>
+        </svg>
+        <div class="vz-tp-cap"><b>Same challenge.</b> <span class="msg"></span></div></div></div>
+        <p class="vz-note"><b>Illustrative.</b> This shows the logic of the design, not results: in a controlled scenario one factor changes while the football situation stays fixed.</p>` });
+    out.append(sc);
+    const st = { c: 0, t: 'neutral', m: 'early' };
+    const CROWD = ['Quiet stands', 'Loud stands', 'Roaring, hostile stands'];
+    const crowd = $('.crowd', sc);
+    function paint() {
+      const n = [10, 34, 70][st.c], dots = [];
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, rx = 168 + (i % 3) * 6, ry = 100 + (i % 3) * 5; dots.push(`<circle cx="${180 + rx * Math.cos(a)}" cy="${110 + ry * Math.sin(a)}" r="${2.2 + st.c * .7}" fill="${st.t === 'home' ? '#5f86e0' : st.t === 'away' ? '#e0745f' : '#f4efe0'}" opacity=".85"/>`); }
+      crowd.innerHTML = dots.join('');
+      $('#tpc', sc).textContent = ['Quiet', 'Loud', 'Roaring'][st.c];
+      setRange($('#tpci', sc));
+      $('.flag rect', sc).setAttribute('fill', st.t === 'home' ? '#5f86e0' : st.t === 'away' ? '#e0745f' : '#cfd5df');
+      $('.clock', sc).textContent = { early: "12' · 0–0", late: "78' · 1–1", final: "90+3' · trailing" }[st.m];
+      $('.msg', sc).textContent = `${CROWD[st.c]}, ${{ neutral: 'no side to favour', home: 'the crowd backing the home side', away: 'the crowd backing the visitors' }[st.t]}, ${{ early: 'early in a goalless match', late: 'late in a level match', final: 'in the final minute with one team trailing' }[st.m]}. The question: does the decision change?`;
+    }
+    $('#tpci', sc).addEventListener('input', e => { st.c = +e.target.value; paint(); });
+    $$('.vz-seg', sc).forEach(g => $$('button', g).forEach(b => b.addEventListener('click', () => { $$('button', g).forEach(o => o.setAttribute('aria-pressed', String(o === b))); if (b.dataset.t) st.t = b.dataset.t; if (b.dataset.m) st.m = b.dataset.m; paint(); })));
+    paint();
+
+    /* research pipeline + design maths */
+    const flow = [['Question', 'Do crowd pressure, team loyalty and match context bias refereeing decisions?', 'star'], ['Scenarios', 'Develop controlled football scenarios.', 'pen'], ['Design', 'Experimental design led by me.', 'net'], ['Statistics', 'Statistical methodology to measure the influence of each factor.', 'chart']];
+    const fl = card({ eyebrow: 'Research method', title: 'From a question to a measurable design',
+      sub: 'I lead the experimental design, the scenarios and the statistical methodology.',
+      body: `<ol class="vz-fl-steps vz-tp-steps">${flow.map((s, i) => `<li style="--d:${i * 110}ms"><span class="n">${i + 1}</span><span class="i">${ICON[s[2]]}</span><b>${s[0]}</b><p>${s[1]}</p></li>`).join('')}</ol>
+      <div class="vz-tp-math"><div class="vz-tp-l">Why scenarios must be controlled <span>(illustration)</span></div>
+        <div class="vz-tp-fac"><label><input type="checkbox" checked> Crowd pressure</label><label><input type="checkbox" checked> Team loyalty</label><label><input type="checkbox" checked> Match context</label></div>
+        <div class="vz-tp-cells"></div><p class="vz-sub vz-tp-txt"></p></div>` });
+    out.append(fl);
+    const cells = $('.vz-tp-cells', fl), cb = $$('.vz-tp-fac input', fl);
+    function cellsPaint() {
+      const k = cb.filter(c => c.checked).length, n = Math.pow(2, k);
+      cells.innerHTML = Array.from({ length: n }, (_, i) => `<i style="--d:${i * 14}ms"></i>`).join('');
+      $('.vz-tp-txt', fl).textContent = k ? `If each of ${k} factor${k > 1 ? 's' : ''} has two levels (e.g. low and high), a fully crossed design needs ${n} scenario versions. Controlling them one by one is what lets the analysis separate their effects.` : 'With no factor varied there is only one scenario, so nothing can be compared.';
+    }
+    cb.forEach(c => c.addEventListener('change', cellsPaint)); cellsPaint();
+
+    /* team + hours */
+    const hrs = card({ eyebrow: 'Team and time', title: 'A three-person team, 15 hours a year',
+      sub: 'Co-Founder & Research Lead. Each tile is one week of work: 3 hours × 5 weeks = 15 hours.',
+      body: `<div class="vz-tp-team"><div class="p lead"><span>${ICON.user}</span><b>Research Lead</b><small>Design · scenarios · statistics</small></div><div class="p"><span>${ICON.user}</span><b>Co-founder</b></div><div class="p"><span>${ICON.user}</span><b>Co-founder</b></div></div>
+        <div class="vz-fl-weeks vz-tp-weeks">${Array.from({ length: 5 }, (_, i) => `<i style="--d:${i * 90}ms"><em>wk ${i + 1}<br>3 h</em></i>`).join('')}</div>` });
+    out.append(hrs); seen(hrs, () => hrs.classList.add('go'));
+    return out;
+  };
+
   /* ======================================================================
      PROJECTS · filter chips
      ====================================================================== */
@@ -759,6 +834,33 @@
     afterBanner(linkBar(LIVE['portfolio-lab.html']));
     const pair = $('.vz-pair'); if (pair) pair.after(videoCard());
   };
+  /* ---------- site-wide polish (subtle) ---------- */
+  function polish() {
+    // thin reading-progress line
+    const bar = h('<div class="vz-progress" aria-hidden="true"><i></i></div>'); document.body.appendChild(bar);
+    const fill = bar.firstElementChild; let tick = false;
+    const upd = () => { tick = false; const d = document.documentElement, max = d.scrollHeight - innerHeight; fill.style.transform = `scaleX(${max > 0 ? clamp(scrollY / max, 0, 1) : 0})`; top.classList.toggle('on', scrollY > 700); };
+    addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
+    // back-to-top
+    const top = h('<button type="button" class="vz-top" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>');
+    top.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })); document.body.appendChild(top); upd();
+    // project cards fade in as the grid scrolls into view
+    $$('.notebook-grid .notebook-card').forEach((c, i) => { c.classList.add('vz-card-in'); c.style.setProperty('--i', i % 6); });
+    // next / previous project on a project page
+    try {
+      const key = new URLSearchParams(location.search).get('project');
+      if (key && typeof fieldNotes !== 'undefined') {
+        const i = fieldNotes.findIndex(n => n[0] === key);
+        if (i > -1) {
+          const nx = fieldNotes[(i + 1) % fieldNotes.length], pv = fieldNotes[(i - 1 + fieldNotes.length) % fieldNotes.length];
+          const nav = h(`<nav class="vz-pn" aria-label="More projects"><a href="projects.html?project=${pv[0]}"><small>← Previous</small><strong>${pv[1]}</strong></a><a class="r" href="projects.html?project=${nx[0]}"><small>Next →</small><strong>${nx[1]}</strong></a></nav>`);
+          const back = $('.text-link, .folio-exercise'); const host = $('.page-content') || document.body; host.appendChild(nav);
+        }
+      }
+    } catch (e) { /* optional */ }
+  }
+
+  polish();
   fixImagery();
   window.__vzRun();
   reveal();
