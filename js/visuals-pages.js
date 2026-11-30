@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const V = window.__vz; if (!V) return;
-  const { $, $$, h, seen, stats, card, setRange, afterBanner, prose, modules, reduce, clamp, file } = V;
+  const { $, $$, h, seen, stats, card, setRange, afterBanner, prose, modules, reduce, clamp, file, countUp } = V;
   const M = modules;
 
   /* ---------- small helpers ---------- */
@@ -641,16 +641,17 @@
 
   PROJECT_VIZ['twelfth-player'] = function () {
     const out = h('<div class="vz-after"></div>');
+    const tag = h('<div class="vz-tp-tag vz-rv"><span>Same game.</span> <span>Same incident.</span> <em>Different judgment.</em></div>'); out.append(tag);
     out.append(stats([
-      { to: 3, label: 'person research team' },
-      { to: 3, label: 'factors studied', cls: 's-green' },
-      { to: 15, label: 'hours · 3 h × 5 weeks (computed)', cls: 's-amber' },
-      { text: '11th', sm: 1, label: 'grade', cls: 's-violet' }
+      { to: 3, label: 'co-creators · Nurlan, Ilyas, Leyli' },
+      { to: 5, label: 'behavioral biases investigated', cls: 's-green' },
+      { to: 300, pre: '≥ ', label: 'participants · planned target', cls: 's-amber' },
+      { to: 3000, pre: '≥ ', label: 'sporting judgments · planned target', cls: 's-violet' }
     ]));
 
     /* interactive scene: same foul, different context */
     const sc = card({ eyebrow: 'Interactive · the idea behind the study', title: 'The same foul, three different contexts',
-      sub: 'A referee sees an identical challenge. What changes is everything around it. Switch the three factors the project studies and watch the scene change; the challenge itself never does.',
+      sub: 'A referee sees an identical challenge. What changes is everything around it. Switch three of the five factors the project studies and watch the scene change; the challenge itself never does.',
       body: `<div class="vz-tp">
         <div class="vz-tp-ctl">
           <div class="vz-range"><label>Crowd pressure <output id="tpc">Quiet</output></label><input type="range" id="tpci" min="0" max="2" step="1" value="0"></div>
@@ -705,11 +706,97 @@
     }
     cb.forEach(c => c.addEventListener('change', cellsPaint)); cellsPaint();
 
+    /* five biases */
+    const BIAS = [
+      ['Crowd Pressure', 'Whether crowd noise and spectators’ reactions influence refereeing decisions.', 'wave', '#e0745f'],
+      ['Team Loyalty', 'Whether individuals make more favorable decisions toward teams they support.', 'star', '#5f86e0'],
+      ['Authority Bias', 'Whether a player’s reputation or perceived status affects judgment.', 'user', '#d9a441'],
+      ['Herd Mentality', 'Whether exposure to other participants’ decisions influences independent judgment.', 'net', '#8a74d6'],
+      ['Situational Bias', 'Whether the match score, remaining time and importance of a match affect decision-making.', 'chart', '#4f9a82']
+    ];
+    const bz = card({ eyebrow: 'Research objectives', title: 'Five categories of behavioral bias', sub: 'Choose a bias to see the question the project asks about it.',
+      body: `<div class="vz-tp-bias"><div class="tabs" role="tablist">${BIAS.map((b, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-i="${i}" style="--c:${b[3]}"><span class="ic">${ICON[b[2]]}</span><span>${b[0]}</span></button>`).join('')}</div>
+      <div class="pane" aria-live="polite"></div></div>` });
+    out.append(bz);
+    const bp = $('.pane', bz);
+    function showBias(i) { const b = BIAS[i]; bp.style.setProperty('--c', b[3]); bp.innerHTML = `<small>Bias ${i + 1} of 5</small><b>${b[0]}</b><p>${b[1]}</p>`; $$('.tabs button', bz).forEach((x, k) => x.setAttribute('aria-selected', String(k === i))); }
+    $$('.tabs button', bz).forEach(b => b.addEventListener('click', () => showBias(+b.dataset.i))); showBias(0);
+
+    /* how the platform works */
+    const how = [
+      ['Realistic scenario', 'Animated football incidents: penalties, fouls, handballs and other controversial moments.', 'play'],
+      ['Random assignment', 'Each participant is randomly assigned to an experimental condition. The incident is identical; the context differs.', 'net'],
+      ['Decision + confidence', 'Participants make the refereeing call and rate how confident they are.', 'check'],
+      ['Anonymous data', 'Responses are collected anonymously and analyzed statistically.', 'chart'],
+      ['Debrief', 'Afterwards, participants get an educational explanation of the biases under study.', 'book']
+    ];
+    const hw = card({ eyebrow: 'Planned platform', title: 'How an experiment would work',
+      sub: 'One group might hear neutral crowd noise; another watches the same incident with spectators demanding a penalty.',
+      body: `<ol class="vz-fl-steps vz-tp-how">${how.map((s, i) => `<li style="--d:${i * 100}ms"><span class="n">${i + 1}</span><span class="i">${s[2] === 'play' ? S('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/>') : ICON[s[2]]}</span><b>${s[0]}</b><p>${s[1]}</p></li>`).join('')}</ol>` });
+    out.append(hw);
+
+    /* six sections of the site */
+    const SITE = [
+      ['Homepage', 'Mission, research objectives and founding team, with an invitation to take part.'],
+      ['Experiment Laboratory', 'Animated 2D football simulations, randomized conditions, decisions and confidence ratings.'],
+      ['Personal Bias Profile', 'An exploratory comparison with aggregate responses. Not a validated psychological assessment.'],
+      ['Research Dashboard', 'Public view of responses, group differences, measured effects, sample sizes and statistics.'],
+      ['Open Research Center', 'Hypotheses, methodology, analysis, anonymized datasets and reports as they become available.'],
+      ['About the Team', 'The three co-creators, their responsibilities, motivations and contributions.']
+    ];
+    const sb = card({ eyebrow: 'Website structure', title: 'Six sections, one research platform', sub: 'The platform is planned; this is its structure.',
+      body: `<div class="vz-tp-site">${SITE.map((x, i) => `<div style="--d:${i * 70}ms"><span>0${i + 1}</span><b>${x[0]}</b><p>${x[1]}</p></div>`).join('')}</div>` });
+    out.append(sb);
+
+    /* team */
+    const TEAM = [
+      ['Nurlan', 'Co-Creator & Research Lead', 'Research methodology and statistical analysis', ['Formulating research questions and hypotheses', 'Designing controlled behavioral experiments', 'Establishing experimental variables and control groups', 'Developing statistical methodology', 'Analyzing collected data and interpreting behavioral patterns', 'Preparing research reports and conclusions'], '#4f9a82'],
+      ['Ilyas', 'Co-Creator & Technical Lead', 'Website and database development', ['Developing the website and participant interface', 'Building interactive football simulation systems', 'Implementing experimental randomization', 'Developing database infrastructure', 'Ensuring secure and reliable data collection', 'Building the public research dashboard'], '#5f86e0'],
+      ['Leyli', 'Co-Creator & Sports Research Lead', 'Sports scenarios and participant recruitment', ['Designing realistic football scenarios', 'Researching official refereeing regulations', 'Ensuring the sporting accuracy of experiments', 'Recruiting participants', 'Coordinating outreach to schools and sports communities', 'Collecting participant feedback to improve the experiments'], '#d9a441']
+    ];
+    const tm = card({ eyebrow: 'Founding team', title: 'Three co-creators, three responsibilities', sub: 'Select a person to see what they own.',
+      body: `<div class="vz-tp-team2"><div class="tabs">${TEAM.map((t, i) => `<button type="button" aria-pressed="${i === 0}" data-i="${i}" style="--c:${t[4]}"><span class="av">${t[0][0]}</span><span><b>${t[0]}</b><small>${t[1]}</small></span></button>`).join('')}</div><div class="pane"></div></div>` });
+    out.append(tm);
+    const tpn = $('.pane', tm);
+    function showTeam(i) { const t = TEAM[i]; tpn.style.setProperty('--c', t[4]); tpn.innerHTML = `<small>${t[1]}</small><b>${t[2]}</b><ul>${t[3].map(x => `<li>${x}</li>`).join('')}</ul>`; $$('.tabs button', tm).forEach((x, k) => x.setAttribute('aria-pressed', String(k === i))); }
+    $$('.tabs button', tm).forEach(b => b.addEventListener('click', () => showTeam(+b.dataset.i))); showTeam(0);
+
+    /* methodology */
+    const mt = card({ eyebrow: 'Research methodology', title: 'Randomized controlled online experiments',
+      sub: 'Participants are assigned to control and experimental conditions, so the effect of each contextual variable can be isolated.',
+      body: `<div class="vz-tp-meth"><div><div class="vz-tp-l">Data collected</div><div class="chips">${['Refereeing decisions', 'Confidence ratings', 'Response times', 'Self-reported football knowledge', 'Team preferences', 'Assigned conditions'].map(x => `<span>${x}</span>`).join('')}</div></div>
+        <div><div class="vz-tp-l">Statistical analysis may include</div><div class="chips g">${['Chi-squared tests', 'Logistic regression', 'Effect-size estimation', 'Confidence intervals'].map(x => `<span>${x}</span>`).join('')}</div><p class="vz-sub">With adjustments for repeated observations from individual participants.</p></div>
+        <div><div class="vz-tp-l">Principles</div><div class="chips a">${['Transparency', 'Voluntary participation', 'Informed consent', 'Data privacy', 'Reproducibility', 'Hypotheses documented before data collection', 'Findings published whether or not they support the hypotheses'].map(x => `<span>${x}</span>`).join('')}</div></div></div>` });
+    out.append(mt);
+
+    /* targets */
+    const TG = [[300, '≥ ', 'participants to recruit'], [3000, '≥ ', 'individual sporting judgments'], [10, '', 'controlled football scenarios'], [5, '', 'bias categories investigated']];
+    const tg = card({ eyebrow: 'Initial project targets', title: 'What the project aims to deliver', sub: 'These are planned objectives, not completed achievements.',
+      body: `<div class="vz-tp-tg">${TG.map(t => `<div><b data-to="${t[0]}" data-pre="${t[1]}">0</b><span>${t[2]}</span></div>`).join('')}</div>
+      <ul class="vz-tp-do"><li>Publish an independent research report</li><li>Release an anonymized research dataset</li><li>Establish an interactive public research dashboard</li></ul>
+      <p class="vz-note"><b>Planned.</b> Targets, not results.</p>` });
+    out.append(tg); seen(tg, () => $$('b[data-to]', tg).forEach(countUp));
+
+    /* roadmap */
+    const RD = [['Foundation', 'Research hypotheses, methodology, visual identity and website architecture.'], ['Development', 'Interactive simulations, randomization systems, participant interfaces and database.'], ['Pilot testing', 'Preliminary experiments; find methodological weaknesses and improve scenarios.'], ['Data collection', 'Recruit through schools, universities, football communities and social media.'], ['Analysis', 'Statistical analysis, behavioral patterns and evaluation of hypotheses.'], ['Publication', 'Research report, anonymized dataset, methodology and public dashboard.']];
+    const rm = card({ eyebrow: 'Development roadmap', title: 'Six phases from hypothesis to publication',
+      body: `<ol class="vz-tp-road">${RD.map((r, i) => `<li style="--d:${i * 90}ms"><span class="n">${i + 1}</span><div><b>${r[0]}</b><p>${r[1]}</p></div></li>`).join('')}</ol>` });
+    out.append(rm);
+
+    /* stack + vision */
+    const TS = ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'SVG', 'Canvas', 'Framer Motion', 'Supabase', 'Python', 'SciPy', 'Pandas', 'Statsmodels', 'Recharts', 'Vercel', 'GitHub'];
+    const sk = card({ eyebrow: 'Technology stack', title: 'Built for football analytics and statistics',
+      body: `<div class="chips vz-tp-stack">${TS.map(x => `<span>${x}</span>`).join('')}</div>` });
+    out.append(sk);
+    const vs = h(`<section class="vz vz-rv vz-tp-quote"><div class="vz-eyebrow">Long-term vision</div>
+      <blockquote>When we watch a sporting event, are we judging what actually happened, or what we want to believe happened?</blockquote>
+      <p>The Twelfth Player aims to grow into an independent experimental research platform on human judgment in competitive settings. Future experiments may cover basketball, tennis and combat sports, and the platform could serve referees, sports academies and behavioral science students.</p></section>`);
+    out.append(vs);
+
     /* team + hours */
-    const hrs = card({ eyebrow: 'Team and time', title: 'A three-person team, 15 hours a year',
-      sub: 'Co-Founder & Research Lead. Each tile is one week of work: 3 hours × 5 weeks = 15 hours.',
-      body: `<div class="vz-tp-team"><div class="p lead"><span>${ICON.user}</span><b>Research Lead</b><small>Design · scenarios · statistics</small></div><div class="p"><span>${ICON.user}</span><b>Co-founder</b></div><div class="p"><span>${ICON.user}</span><b>Co-founder</b></div></div>
-        <div class="vz-fl-weeks vz-tp-weeks">${Array.from({ length: 5 }, (_, i) => `<i style="--d:${i * 90}ms"><em>wk ${i + 1}<br>3 h</em></i>`).join('')}</div>` });
+    const hrs = card({ eyebrow: 'Time', title: '3 hours a week for 5 weeks',
+      sub: 'My Common App entry: 3.0 hours per week, 5.0 weeks per year. Each tile is one week: 3 × 5 = 15 hours (computed).',
+      body: `<div class="vz-fl-weeks vz-tp-weeks">${Array.from({ length: 5 }, (_, i) => `<i style="--d:${i * 90}ms"><em>wk ${i + 1}<br>3 h</em></i>`).join('')}</div>` });
     out.append(hrs); seen(hrs, () => hrs.classList.add('go'));
     return out;
   };
