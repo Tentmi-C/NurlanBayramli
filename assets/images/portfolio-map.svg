@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" fill="none">
+<rect width="1200" height="640" fill="#20201e"/>
+<g stroke="#74756f" stroke-width="2" opacity=".62"><path d="M600 320 260 150M600 320 930 140M600 320 980 470M600 320 650 555M600 320 220 470"/><circle cx="600" cy="320" r="174" stroke-dasharray="5 10"/><circle cx="600" cy="320" r="247" stroke-dasharray="2 12"/></g>
+<g fill="#d5ff67"><circle cx="600" cy="320" r="70"/><circle cx="260" cy="150" r="17"/><circle cx="930" cy="140" r="17"/><circle cx="980" cy="470" r="17"/><circle cx="650" cy="555" r="17"/><circle cx="220" cy="470" r="17"/></g>
+<g fill="#181916" font-family="Arial,sans-serif" text-anchor="middle"><text x="600" y="312" font-size="15" font-weight="700">PORTFOLIO</text><text x="600" y="338" font-size="13">EXPOSURE MAP</text></g>
+<g fill="#e8e7e2" font-family="Arial,sans-serif" font-size="17" letter-spacing="3"><text x="204" y="104">INTEREST RATES</text><text x="886" y="91">ENERGY</text><text x="1002" y="515">CHINA DEMAND</text><text x="566" y="606">AI INVESTMENT</text><text x="106" y="511">INFLATION</text></g>
+<g fill="#f27b4b"><circle cx="520" cy="251" r="8"/><circle cx="690" cy="257" r="6"/><circle cx="693" cy="385" r="9"/><circle cx="514" cy="390" r="6"/></g>
+<text x="57" y="591" fill="#a5a59d" font-family="monospace" font-size="13" letter-spacing="3">CONCEPTUAL RESEARCH DIAGRAM / ECONOMIC FORCES</text>
+</svg>
