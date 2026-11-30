@@ -142,7 +142,7 @@ function resourceLinks(project) {
   return projectResources.filter(([name]) => name === project)
     .map(([,label,url]) => `<p><a class="arrow-link" href="${url}">${label} ↗</a></p>`).join('');
 }
-fieldNotes.push(['purchase-schedules','When is it worth batching a purchase?','Independent financial education','Fees ↔ timing','Purchase schedule calculator','I built a bilingual calculator to explore a question facing small investors in Azerbaijan. Buying more often can mean paying more in fees. Waiting can mean buying at a different price. Using ABB fees and historical prices, I tested purchase schedules across different starting dates. When the preferred schedule changed, I redesigned the calculator so readers could compare the trade-offs themselves.','policy']);
+fieldNotes.push(['purchase-schedules','FeeLens — Financial Literacy & Investment Simulator','Independent financial education · 11th grade','350 learners','Investment simulator','I developed a bilingual investment simulator using ABB brokerage fees and historical prices. I discovered that batching purchases did not consistently improve returns, so I redesigned the tool to visualize fees versus market-entry timing. I then taught 350 beginners: correct responses to unfamiliar investment scenarios rose from 84 to 266. Time: 5.0 hours per week, 18.0 weeks per year.','policy']);
 
 function projectNotebook() {
   const cards = fieldNotes.map(([id, title, category, mark, caption, story, motif]) => `

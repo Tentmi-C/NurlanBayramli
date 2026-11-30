@@ -520,12 +520,133 @@
   };
 
   /* ======================================================================
+     PROJECT VISUALS · FeeLens (purchase-schedules) and Rehabilitation
+     ====================================================================== */
+  const PROJECT_VIZ = {};
+
+  PROJECT_VIZ['purchase-schedules'] = function () {
+    const out = h('<div class="vz-after"></div>');
+
+    /* 1 · headline numbers (all from the Common App entry; computed ones are labelled) */
+    out.append(stats([
+      { to: 350, label: 'beginners taught' },
+      { text: '84 → 266', sm: 1, label: 'correct answers · unfamiliar scenarios', cls: 's-green' },
+      { to: 90, label: 'hours · 5 h × 18 weeks (computed)', cls: 's-amber' },
+      { to: 2, label: 'languages · bilingual tool', cls: 's-violet' }
+    ]));
+
+    /* 2 · journey */
+    const steps = [
+      ['Build', 'A bilingual investment simulator using ABB brokerage fees and historical prices.', 'calc'],
+      ['Test', 'Compared purchase schedules across different starting dates.', 'chart'],
+      ['Discover', 'Batching purchases did not consistently improve returns.', 'star'],
+      ['Redesign', 'Rebuilt the tool to visualize fees versus market-entry timing.', 'pen'],
+      ['Teach', 'Taught 350 beginners with the redesigned tool.', 'user']
+    ];
+    const tl = card({ eyebrow: 'The project arc · 11th grade', title: 'From a calculator to a classroom',
+      sub: 'A surprising result changed what the tool was for.', body: `<ol class="vz-fl-steps">${steps.map((s, i) => `
+        <li style="--d:${i * 110}ms"><span class="n">${i + 1}</span><span class="i">${ICON[s[2]]}</span><b>${s[0]}</b><p>${s[1]}</p></li>`).join('')}</ol>` });
+    out.append(tl);
+
+    /* 3 · before / after */
+    const ba = card({ eyebrow: 'Learning outcome', title: 'Correct answers to unfamiliar investment scenarios',
+      sub: 'Before and after teaching with the redesigned tool.',
+      body: `<div class="vz-fl-ba">
+        <div class="row"><span class="l">Before</span><div class="track"><i class="bar a" data-w="${84 / 266 * 100}"></i></div><b data-to="84">0</b></div>
+        <div class="row"><span class="l">After</span><div class="track"><i class="bar b" data-w="100"></i></div><b data-to="266">0</b></div>
+        <div class="delta"><div><b>+182</b><span>more correct responses</span></div><div><b>≈3.2×</b><span>266 ÷ 84</span></div><div><b>+217%</b><span>increase</span></div></div>
+      </div><p class="vz-note"><b>Computed</b> from the two reported counts. The entry does not give the number of questions asked, so no percentage-correct is claimed.</p>` });
+    out.append(ba);
+    seen(ba, () => { $$('.bar', ba).forEach(b => b.style.width = b.dataset.w + '%'); $$('b[data-to]', ba).forEach(n => { const to = +n.dataset.to, t0 = performance.now(); (function k(t) { const p = clamp((t - t0) / 1300, 0, 1); n.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1 && !reduce) requestAnimationFrame(k); else n.textContent = to; })(t0); }); });
+
+    /* 4 · hours */
+    const weeks = Array.from({ length: 18 }, (_, i) => `<i style="--d:${i * 45}ms"><em>${i + 1}</em></i>`).join('');
+    const hrs = card({ eyebrow: 'Time invested', title: '5 hours a week for 18 weeks',
+      sub: 'Each tile is one week of work: 5 hours × 18 weeks = 90 hours.', body: `<div class="vz-fl-weeks">${weeks}</div>` });
+    out.append(hrs); seen(hrs, () => hrs.classList.add('go'));
+
+    /* 5 · illustrative fees vs entry-timing explorer */
+    const PATHS = {
+      rise: ['Rising market', [100, 102, 105, 107, 110, 113, 115, 118, 121, 124, 127, 130]],
+      fall: ['Falling market', [100, 97, 95, 92, 90, 88, 85, 83, 81, 79, 77, 75]],
+      dip: ['Dip and recovery', [100, 94, 88, 84, 82, 85, 90, 96, 101, 106, 110, 114]]
+    };
+    const NS = [1, 2, 3, 4, 6, 12];
+    const sim = card({ eyebrow: 'Interactive · illustrative', title: 'Fees versus market-entry timing',
+      sub: 'Split one budget into more purchases and you pay more fees, but you enter the market at different prices. Move the sliders and switch the market to see why batching does not always win.',
+      body: `<div class="vz-fl-ctl">
+        <div class="vz-seg" role="group" aria-label="Market path">${Object.keys(PATHS).map((k, i) => `<button type="button" data-k="${k}" aria-pressed="${i === 0}">${PATHS[k][0]}</button>`).join('')}</div>
+        <div class="vz-fl-sl">
+          <div class="vz-range"><label>Budget <output id="fb"></output></label><input type="range" id="fbi" min="200" max="3000" step="100" value="1200"></div>
+          <div class="vz-range"><label>Fixed fee per trade <output id="ff"></output></label><input type="range" id="ffi" min="0" max="10" step="0.5" value="3"></div>
+          <div class="vz-range"><label>Percentage fee <output id="fp"></output></label><input type="range" id="fpi" min="0" max="1.5" step="0.05" value="0.3"></div>
+        </div></div>
+        <div class="vz-fl-chart" aria-live="polite"></div>
+        <div class="vz-fl-read"></div>
+        <p class="vz-note"><b>Illustrative only.</b> The prices are made-up 12-month paths and the fees are set by the sliders. They are not real ABB fees, real prices or the results of the original study. Purchases are spread evenly over the year; "1" means everything is bought in month 1.</p>` });
+    out.append(sim);
+    let path = 'rise';
+    const q = s => $(s, sim), money = v => v.toLocaleString('en-US', { maximumFractionDigits: 0 });
+    function run() {
+      const B = +q('#fbi').value, F = +q('#ffi').value, P = +q('#fpi').value / 100, px = PATHS[path][1];
+      q('#fb').textContent = money(B); q('#ff').textContent = F.toFixed(1); q('#fp').textContent = (P * 100).toFixed(2) + '%';
+      ['#fbi', '#ffi', '#fpi'].forEach(s => setRange(q(s)));
+      const rows = NS.map(n => {
+        const per = B / n, fee = F + P * per; let units = 0, spend = 0;
+        for (let i = 0; i < n; i++) { const m = Math.min(11, Math.floor(i * 12 / n)); units += Math.max(0, per - fee) / px[m]; spend += px[m]; }
+        return { n, fees: fee * n, units, avg: spend / n };
+      });
+      const best = rows.reduce((a, b) => b.units > a.units ? b : a), base = rows[0].units, max = best.units;
+      q('.vz-fl-chart').innerHTML = rows.map(r => `<div class="r ${r === best ? 'best' : ''}"><span class="n">${r.n}×</span>
+        <div class="t"><i style="width:${Math.max(4, r.units / max * 100)}%"></i></div>
+        <span class="v">${r.units.toFixed(2)} units<small>fees ${money(r.fees)}</small></span></div>`).join('');
+      const gain = (best.units / base - 1) * 100;
+      q('.vz-fl-read').innerHTML = best.n === 1
+        ? `<b>Best here: buy once.</b> Extra purchases only add fees in a ${PATHS[path][0].toLowerCase()}.`
+        : `<b>Best here: ${best.n} purchases</b>, ${gain.toFixed(1)}% more units than buying once. Change the market or the fees and the answer can flip.`;
+    }
+    $$('input', sim).forEach(i => i.addEventListener('input', run));
+    $$('.vz-seg button', sim).forEach(b => b.addEventListener('click', () => { path = b.dataset.k; $$('.vz-seg button', sim).forEach(o => o.setAttribute('aria-pressed', String(o === b))); run(); }));
+    run();
+    return out;
+  };
+
+  PROJECT_VIZ['rehabilitation'] = function () {
+    const out = h('<div class="vz-after"></div>');
+    out.append(stats([
+      { to: 6, label: 'European countries compared' },
+      { to: 5, label: 'years of data', cls: 's-green' },
+      { text: '10 → 13', sm: 1, label: 'evaluation criteria', cls: 's-amber' },
+      { to: 3, label: 'measures added', cls: 's-violet' }
+    ]));
+    const added = ['Sustained employment', 'Household income', 'Reliance on social assistance'];
+    const cells = Array.from({ length: 13 }, (_, i) => i < 10 ? `<i class="o" style="--d:${i * 40}ms"><em>${i + 1}</em></i>` : `<i class="n" style="--d:${i * 40}ms"><em>${i + 1}</em></i>`).join('');
+    const fw = card({ eyebrow: 'Applied economics · 2024–2025', title: 'Widening what “success” means',
+      sub: 'An EU-supported rehabilitation reform project tracked ten criteria. After comparing the data, I proposed three outcome measures that look past the programme itself.',
+      body: `<div class="vz-seg" role="group" aria-label="Framework version"><button type="button" aria-pressed="false" data-v="0">Original · 10</button><button type="button" aria-pressed="true" data-v="1">Proposed · 13</button></div>
+        <div class="vz-rh-grid on">${cells}</div>
+        <ul class="vz-rh-add">${added.map((a, i) => `<li><span>${11 + i}</span>${a}</li>`).join('')}</ul>` });
+    out.append(fw);
+    $$('.vz-seg button', fw).forEach(b => b.addEventListener('click', () => { $$('.vz-seg button', fw).forEach(o => o.setAttribute('aria-pressed', String(o === b))); const on = b.dataset.v === '1'; $('.vz-rh-grid', fw).classList.toggle('on', on); $('.vz-rh-add', fw).classList.toggle('off', !on); }));
+    seen(fw, () => fw.classList.add('go'));
+
+    const cols = ['Country 1', 'Country 2', 'Country 3', 'Country 4', 'Country 5', 'Country 6'];
+    const mx = card({ eyebrow: 'Evidence base', title: '6 countries × 5 years = 30 country-years',
+      sub: 'Each dot is one country in one year of the comparison. Hover to highlight a country.',
+      body: `<div class="vz-rh-mx">${cols.map((c, r) => `<div class="r" tabindex="0"><span>${c}</span>${[1, 2, 3, 4, 5].map(y => `<i style="--d:${(r * 5 + y) * 25}ms" title="${c} · year ${y}"></i>`).join('')}</div>`).join('')}<div class="ax"><span></span>${[1, 2, 3, 4, 5].map(y => `<em>Yr ${y}</em>`).join('')}</div></div>
+        <p class="vz-note">Countries are not named here; the grid shows the structure of the comparison, not its results.</p>` });
+    out.append(mx); seen(mx, () => mx.classList.add('go'));
+    return out;
+  };
+
+  /* ======================================================================
      PROJECTS · filter chips
      ====================================================================== */
   M['projects.html'] = function () {
     projectFilter($('#notebook'));
     const key = new URLSearchParams(location.search).get('project'); if (!key) return;
     const intro = $('.studio-intro');
+    if (PROJECT_VIZ[key]) { const v = $('.studio-viewer'); if (v) v.after(PROJECT_VIZ[key]()); }
     if (intro && LIVE_NOTES[key]) {
       const hrefs = LIVE_NOTES[key].map(x => x[1].replace(/\/$/, ''));
       const dup = $$('a', $('.studio-intro')).some(a => hrefs.includes(a.href.replace(/\/$/, '')));
