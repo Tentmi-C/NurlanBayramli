@@ -204,7 +204,7 @@ function carpet() {
       if (id === 'date') return `<span class="knot knot-date" title="Woven in 2026">${Weave.svg('date', 'madder')}</span>`;
       const p = byId(id); return `<a class="knot" href="${p.url}" data-id="${id}" aria-label="${p.name}">${Weave.svg(id, p.dye)}</a>`;
     }).join('')}</div></div>
-    <div class="stage-slot"><div class="stage" id="stage">${stageRest()}</div></div></section>`;
+    <div class="stage-slot"><div class="stage" id="stage"><div class="stage-layer">${stageRest()}</div></div></div></section>`;
 }
 /* The panel under the runner: real photos first, then the project's artwork.
    It uses small copies in assets/images/stage/ and falls back to the full photo if one is missing. */
@@ -463,28 +463,55 @@ function setMeta(title, desc) {
   // the runner: slide over a motif, and the panel below shows its photos and artwork
   const stage = $('#stage');
   if (stage) {
-    const field = $('.carpet-field'), knots = $$('.knot[data-id]'), slot = $('.stage-slot'); let now = '', before = '', touch = false;
+    const field = $('.carpet-field'), knots = $$('.knot[data-id]'), slot = $('.stage-slot');
+    let now = '', before = '', touch = false, wait = 0, aim = null;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)'), frame = document.createElement('span'); frame.className = 'knot-frame'; frame.setAttribute('aria-hidden', 'true'); field.append(frame);
+    const knotOf = id => knots.find(k => k.dataset.id === id);
     // when the panel would be below the edge of the screen, it opens above the carpet instead
-    const place = () => !touch && innerWidth > 900 && innerHeight - slot.getBoundingClientRect().top < 230 && field.getBoundingClientRect().top > 330;
-    const show = id => {
-      if (!id || id === now) return; now = id; const p = byId(id);
-      stage.className = 'stage on-' + p.dye + (place() ? ' float' : ''); stage.innerHTML = stageFor(p);
-      knots.forEach(k => k.classList.toggle('sel', k.dataset.id === id));
+    const above = () => !touch && innerWidth > 900 && innerHeight - slot.getBoundingClientRect().top < 230 && field.getBoundingClientRect().top > 330;
+
+    // one white frame glides from motif to motif
+    const glide = k => {
+      const first = !frame.classList.contains('on'); if (first) frame.style.transition = 'none';
+      frame.style.width = k.offsetWidth + 'px'; frame.style.height = k.offsetHeight + 'px';
+      frame.style.transform = `translate3d(${k.offsetLeft}px,${k.offsetTop}px,0)`;
+      if (first) { frame.offsetWidth; frame.style.transition = ''; frame.classList.add('on'); }
+    };
+    // a new sheet fades in over the last one, its pictures drifting the way the pointer moved
+    const swap = id => {
+      const p = byId(id), from = knotOf(now), to = knotOf(id);
+      const dir = !from || from.offsetLeft === to.offsetLeft ? 0 : Math.sign(to.offsetLeft - from.offsetLeft);
+      now = id;
+      const layer = document.createElement('div'); layer.className = 'stage-layer enter on-' + p.dye; layer.style.setProperty('--dir', dir); layer.innerHTML = stageFor(p);
+      $$('.stage-layer', stage).forEach(n => { n.setAttribute('aria-hidden', 'true'); n.querySelectorAll('a').forEach(l => { l.tabIndex = -1; }); });
+      stage.append(layer);
+      // the sheets underneath go only once this one covers them completely
+      const clear = () => { while (layer.parentNode && stage.firstElementChild !== layer) stage.firstElementChild.remove(); };
+      if (calm.matches) clear(); else layer.addEventListener('animationend', e => { if (e.target === layer) clear(); });
+    };
+    const show = (id, soon) => {
+      const k = knotOf(id); if (!k) return; glide(k); aim = id; clearTimeout(wait);
+      stage.classList.toggle('float', above());
+      if (id === now) return;
+      // while the pointer is only passing over, the frame moves and the pictures wait for it to slow down
+      if (soon) wait = setTimeout(() => swap(aim), 70); else swap(id);
     };
     knots.forEach(k => {
-      k.addEventListener('pointerenter', e => { if (e.pointerType === 'touch') return; show(k.dataset.id); stage.classList.toggle('float', place()); });
-      k.addEventListener('focus', () => { if (!touch) show(k.dataset.id); });
+      k.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') show(k.dataset.id, true); });
+      k.addEventListener('focus', () => { if (!touch && k.dataset.id !== aim) show(k.dataset.id); });
+      k.addEventListener('blur', () => stage.classList.remove('float'));
       // on a touch screen the first tap shows the project, the second opens it
       k.addEventListener('click', e => { if (touch && before !== k.dataset.id) e.preventDefault(); });
     });
     field.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; if (!touch) return; before = now; const k = e.target.closest('.knot[data-id]'); if (k) show(k.dataset.id); });
-    field.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') return; const n = document.elementFromPoint(e.clientX, e.clientY), k = n && n.closest('.knot[data-id]'); if (k) show(k.dataset.id); });
+    field.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') return; const n = document.elementFromPoint(e.clientX, e.clientY), k = n && n.closest('.knot[data-id]'); if (k && k.dataset.id !== aim) show(k.dataset.id, true); });
     $('.carpet').addEventListener('pointerleave', () => stage.classList.remove('float'));
-    knots.forEach(k => k.addEventListener('blur', () => stage.classList.remove('float')));
     document.addEventListener('keydown', () => { touch = false; });
-    // fetch the pictures quietly, so they are there when the pointer arrives
-    const warm = () => PROJECTS.forEach(p => { const d = document.createElement('template'); d.innerHTML = stageTiles(p).join(''); d.content.querySelectorAll('img').forEach(i => { new Image().src = i.getAttribute('src'); }); });
-    window.addEventListener('load', () => ('requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 3000 }) : setTimeout(warm, 1200)));
+    window.addEventListener('resize', () => { const k = aim && knotOf(aim); if (k) glide(k); });
+    // fetch and decode the pictures early, and hold on to them, so none of them pops in late
+    const kept = [];
+    const warm = () => PROJECTS.forEach(p => { const d = document.createElement('template'); d.innerHTML = stageTiles(p).join(''); d.content.querySelectorAll('img').forEach(i => { const m = new Image(); m.src = i.getAttribute('src'); if (m.decode) m.decode().catch(() => {}); kept.push(m); }); });
+    window.addEventListener('load', () => ('requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 2000 }) : setTimeout(warm, 800)));
   }
   // hindsight chart
   $$('.premium .switch button').forEach(b => b.addEventListener('click', () => {

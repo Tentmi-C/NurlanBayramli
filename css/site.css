@@ -95,14 +95,16 @@ main:focus{outline:none}
 .knot .motif{width:100%;display:block}
 /* thread texture */
 .knot:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(10,14,40,.16) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px)}
-a.knot:hover,a.knot:focus-visible{z-index:2;outline:5px solid #fff;outline-offset:0;box-shadow:0 0 0 9px var(--night)}
-.knot.sel{z-index:1;outline:5px solid #fff;outline-offset:0;box-shadow:0 0 0 9px var(--night)}
+a.knot:focus-visible{outline:none}
+.knot-frame{position:absolute;left:0;top:0;z-index:2;pointer-events:none;opacity:0;outline:5px solid #fff;box-shadow:0 0 0 9px var(--night);will-change:transform}
+.knot-frame.on{opacity:1}
 .carpet-field{touch-action:pan-y}
 /* the panel under the runner */
 .runner{position:relative}.stage-slot{height:17.5rem;margin:14px 18px 0}
 .stage.float{position:absolute;left:18px;right:18px;bottom:calc(100% + 12px);height:17.5rem;z-index:5;box-shadow:0 0 0 6px var(--paper)}
-.stage{--ground:var(--night);--on:#fff;position:relative;display:grid;grid-template-columns:minmax(0,20rem) minmax(0,1fr);gap:clamp(1.4rem,3vw,2.6rem);height:100%;padding:1.1rem 1.1rem 1.1rem 1.6rem;background:var(--ground);color:var(--on)}
-.stage.on-indigo{--ground:var(--indigo);--on:#fff}.stage.on-madder{--ground:var(--madder);--on:#fff}.stage.on-teal{--ground:var(--teal);--on:#fff}.stage.on-walnut{--ground:var(--walnut);--on:#fff}.stage.on-weld{--ground:var(--weld);--on:var(--night)}.stage.on-sky{--ground:var(--sky);--on:var(--night)}
+.stage{position:relative;height:100%;overflow:hidden;background:var(--night)}
+.stage-layer{--ground:var(--night);--on:#fff;position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,20rem) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:clamp(1.4rem,3vw,2.6rem);padding:1.1rem 1.1rem 1.1rem 1.6rem;background:var(--ground);color:var(--on)}
+.stage-layer.on-indigo{--ground:var(--indigo);--on:#fff}.stage-layer.on-madder{--ground:var(--madder);--on:#fff}.stage-layer.on-teal{--ground:var(--teal);--on:#fff}.stage-layer.on-walnut{--ground:var(--walnut);--on:#fff}.stage-layer.on-weld{--ground:var(--weld);--on:var(--night)}.stage-layer.on-sky{--ground:var(--sky);--on:var(--night)}
 .stage-text{align-self:center;min-width:0}
 .stage-text p{margin:0 0 .6rem;font-size:1.05rem;line-height:1.45}
 .stage-text .stage-name{font:600 clamp(1.4rem,1.9vw,1.75rem)/1.15 var(--serif);text-wrap:balance}
@@ -117,9 +119,12 @@ a.knot:hover,a.knot:focus-visible{z-index:2;outline:5px solid #fff;outline-offse
 .stage-chart p{margin:0;font:600 1.05rem/1.2 var(--serif)}
 .stage-chart .pc-row{margin:0;grid-template-columns:5.4rem minmax(0,1fr) 3.4rem;gap:.6rem;font-size:.95rem}.stage-chart .pc-bar{height:20px;gap:1px}.stage-chart .pc-val{font-size:1.05rem}
 @media (prefers-reduced-motion:no-preference){
-  .stage{transition:background-color .2s}
-  .stage[class*=on-] .stage-tile{animation:unroll .36s steps(12) both;animation-delay:calc(var(--i)*70ms)}
-  @keyframes unroll{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+  .knot-frame.on{transition:transform .32s cubic-bezier(.22,.8,.24,1),opacity .2s}
+  .stage-layer.enter{animation:melt .38s ease-out both}
+  .stage-layer.enter .stage-tile,.stage-layer.enter .stage-text{animation:drift .62s cubic-bezier(.16,.8,.24,1) both;animation-delay:calc(var(--i,0)*45ms)}
+  .stage.float{animation:melt .22s ease-out}
+  @keyframes melt{from{opacity:0}to{opacity:1}}
+  @keyframes drift{from{transform:translate3d(calc(var(--dir,0)*34px),0,0)}to{transform:none}}
 }
 @media (prefers-reduced-motion:no-preference){
   .carpet{animation:weave 1.5s cubic-bezier(.3,0,.2,1) both}
@@ -320,7 +325,7 @@ a.knot:hover,a.knot:focus-visible{z-index:2;outline:5px solid #fff;outline-offse
   .contents .sub{display:none}
 }
 @media (max-width:900px){
-  .stage-slot{height:23rem}.stage{grid-template-columns:minmax(0,1fr);grid-template-rows:12.5rem minmax(0,1fr);padding:.9rem;gap:1rem}.stage-tiles{order:-1}.stage-text{align-self:start}
+  .stage-slot{height:23rem}.stage-layer{grid-template-columns:minmax(0,1fr);grid-template-rows:12.5rem minmax(0,1fr);padding:.9rem;gap:1rem}.stage-tiles{order:-1}.stage-text{align-self:start}
   .menu-button{display:block}
   .nav{display:none;position:absolute;inset:100% 0 auto;flex-direction:column;gap:0;padding:.6rem clamp(20px,4.5vw,70px) 1.6rem;background:var(--night);color:#fff}
   .nav.open{display:flex}
