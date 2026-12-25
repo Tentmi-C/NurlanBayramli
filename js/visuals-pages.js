@@ -45,20 +45,6 @@
      IMAGERY FIXES (photos that belong to other projects) and LIVE LINKS
      ====================================================================== */
   const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>';
-  function fixImagery() {
-    // Harvest: these two files show a school-council campaign, not the project.
-    $$('a[href*="harvest.html"] img').forEach(i => { i.src = 'assets/images/harvest-cover.svg'; i.alt = 'Illustration of a scale comparing an advertised price with what a farmer keeps'; });
-    // Research thumbnail used a slide from a different project.
-    $$('a[href*="regime.html"] img').forEach(i => { i.src = 'assets/images/regime-cover.svg'; i.alt = 'Chart illustration: risk forecasts and the hindsight premium'; });
-    if (file === 'harvest.html') {
-      $$('.image-first-wall').forEach(e => e.remove());
-      const img = $('.case-banner img');
-      if (img) { img.src = 'assets/images/harvest-cover.svg'; img.alt = 'Illustration of a scale comparing an advertised price with what a farmer keeps'; const fc = $('.case-banner figcaption'); if (fc) fc.textContent = 'Illustration: the advertised price versus what remains'; }
-    }
-  }
-  function linkBar(items) {
-    return h(`<div class="vz-links vz-rv">${items.map((it, i) => `<a href="${it[1]}" target="_blank" rel="noopener" class="${i === 0 ? 'primary' : ''}">${it[0]}${ARROW}</a>`).join('')}</div>`);
-  }
   function videoCard() {
     const node = card({
       eyebrow: 'On television', title: 'PortfolioLab AI: the TV presentation',
@@ -71,22 +57,9 @@
     });
     return node;
   }
-  const LIVE = {
-    'unimatch.html': [['Open the UniMatch demo', 'https://unimatch-mvp.onrender.com']],
-    'portfolio-lab.html': [['Open PortfolioLab AI', 'https://portfoliolab-navy.vercel.app'], ['Watch the TV presentation', 'https://youtu.be/Vgywex-TbBs?si=k0npIQ1Tm7GsR5uB'], ['Source code', 'https://github.com/MYRADhub/portfoliolab-ai']]
-  };
-  const LIVE_NOTES = {
-    aramizda: [['Open Aramızda', 'https://aramizda-ten.vercel.app/']],
-    juhuri: [['Open Juhuri AI', 'https://juhuriai.online']]
-  };
   const PHOTOS = {
     library: [['assets/images/national-library-visit.jpg', 'Two students and a library representative holding books about the Azerbaijan National Library', 'At the Azerbaijan National Library, with copies of the library’s book.']],
-    juhuri: [
-      ['assets/images/juhuri-2.jpg', 'Five students standing in a row in front of an event banner', 'From the Juhuri AI project.'],
-      ['assets/images/juhuri-1.jpg', 'A student standing in front of an event banner', 'From the Juhuri AI project.'],
-      ['assets/images/juhuri-4.jpg', 'Five students standing in a row in front of an event banner, portrait view', 'From the Juhuri AI project.'],
-      ['assets/images/juhuri-3.jpg', 'Five students standing in a row in front of an event banner, full-length portrait view', 'From the Juhuri AI project.']
-    ],
+    juhuri: [['assets/images/juhuri-1.jpg', 'Nurlan standing in front of an event banner', 'From the Juhuri AI project.']],
     sat: [['assets/images/sat-teaching-1.jpg', 'Two students talking beside a wall sign reading “Think Big”', 'From the SAT grammar project.'], ['assets/images/sat-teaching-2.jpg', 'Students gathered in a school hall, several raising their hands, with a presentation on a screen', 'From the SAT grammar project.']]
   };
 
@@ -108,7 +81,7 @@
   };
 
   function buyerCompare() {
-    const COLORS = { net: '#4f9a82', transport: '#e0745f', pack: '#d9a441', fee: '#8a74d6', spoil: '#cf5b6e', delay: '#7b8aa6' };
+    const COLORS = { net: '#1e7671', transport: '#a62639', pack: '#d9981f', fee: '#7a4b48', spoil: '#c25b66', delay: '#535c7c' };
     const NAMES = { net: 'You keep', transport: 'Transport', pack: 'Packaging', fee: 'Market fee', spoil: 'Rejected / spoiled', delay: 'Waiting to be paid' };
     const buyers = [
       { key: 'A', name: 'Buyer A', tag: 'Higher advertised price', price: 1.20, transport: .10, pack: .06, fee: .08, rej: 12, days: 30 },
@@ -149,8 +122,8 @@
         const parts = { net, transport: b.transport, pack: b.pack, fee: b.fee, spoil, delay };
         $$('.vz-stack i', el).forEach(seg => {
           const k = seg.dataset.k; seg.style.flexGrow = Math.max(parts[k], 0.0001);
-          seg.style.background = view === 'net' ? COLORS[k] : '#8fb0f5';
-          seg.style.borderLeftColor = view === 'net' ? '#fff' : '#8fb0f5';
+          seg.style.background = view === 'net' ? COLORS[k] : '#9cc0dd';
+          seg.style.borderLeftColor = view === 'net' ? '#fff' : '#9cc0dd';
         });
         $('.vz-stack', el).style.width = (b.price / 1.3 * 100) + '%';
         $$('[data-lg]', el).forEach(l => l.style.opacity = view === 'ad' ? 0 : (parts[l.dataset.lg] > 0.0005 ? 1 : .25));
@@ -174,8 +147,8 @@
       title: 'A six-part toolkit in Azerbaijani',
       sub: 'Developed with farming households, then tested in workshops and monthly follow-ups. Farid Azizov led development and testing of the ledger, calculator and cash-flow tools.',
       body: `<div class="vz-chip-grid">
-        ${chip('book', 'Farm ledger', '#4f9a82')}${chip('calc', 'Excel cost calculator', '#5f86e0')}${chip('chart', 'Seasonal cash-flow template', '#8a74d6')}
-        ${chip('check', 'Buyer comparison', '#d9a441')}${chip('pen', 'Worked examples', '#e0745f')}${chip('doc', 'Results &amp; limitations report', '#7b8aa6')}
+        ${chip('book', 'Farm ledger', '#1e7671')}${chip('calc', 'Excel cost calculator', '#3b55a5')}${chip('chart', 'Seasonal cash-flow template', '#7a4b48')}
+        ${chip('check', 'Buyer comparison', '#d9981f')}${chip('pen', 'Worked examples', '#a62639')}${chip('doc', 'Results &amp; limitations report', '#535c7c')}
       </div>`
     });
   }
@@ -204,8 +177,8 @@
   function kelaghayi() {
     const buta = (x, y, r, s, fill) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0,-20 C13,-20 20,-8 16,6 C12,19 -4,24 -13,15 C-5,15 -1,9 -3,3 C-5,-5 -9,-13 0,-20Z" fill="${fill}"/><circle cx="2" cy="-3" r="3" fill="#fff" opacity=".85"/></g>`;
     const corners = [[200, 12], [388, 200], [200, 388], [12, 200]], rot = [135, 225, 315, 45], edge = [];
-    corners.forEach((c, k) => { const n = corners[(k + 1) % 4]; for (let i = 1; i <= 4; i++) { const t = i / 5, px = c[0] + (n[0] - c[0]) * t, py = c[1] + (n[1] - c[1]) * t; edge.push(buta(200 + (px - 200) * .915, 200 + (py - 200) * .915, rot[k], .5, '#f1c76b')); } });
-    const petals = Array.from({ length: 8 }, (_, i) => `<ellipse cx="200" cy="170" rx="9" ry="22" fill="#c9506f" transform="rotate(${i * 45} 200 200)"/>`).join('');
+    corners.forEach((c, k) => { const n = corners[(k + 1) % 4]; for (let i = 1; i <= 4; i++) { const t = i / 5, px = c[0] + (n[0] - c[0]) * t, py = c[1] + (n[1] - c[1]) * t; edge.push(buta(200 + (px - 200) * .915, 200 + (py - 200) * .915, rot[k], .5, '#e9b13b')); } });
+    const petals = Array.from({ length: 8 }, (_, i) => `<ellipse cx="200" cy="170" rx="9" ry="22" fill="#c25b66" transform="rotate(${i * 45} 200 200)"/>`).join('');
     const hs = [
       { x: 132, y: 128, t: 'Uncut silk', d: 'Specialists stressed keeping the silk’s integrity, so the concept looks for a way to fasten without cutting or altering the fabric.' },
       { x: 282, y: 262, t: 'Natural drape', d: 'The scarf should still fall and fold the way tradition intends, so any fastening has to stay light and smooth.' },
@@ -220,19 +193,19 @@
         <svg class="vz-float" viewBox="0 0 400 400" role="img" aria-label="Stylised illustration of a kəlağayı silk scarf with four numbered design points">
           <defs>
             <linearGradient id="kg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f3e3c8"/></linearGradient>
-            <linearGradient id="kg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a73a57"/><stop offset="1" stop-color="#6e2036"/></linearGradient>
+            <linearGradient id="kg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a62639"/><stop offset="1" stop-color="#5e1422"/></linearGradient>
             <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-            <filter id="ks" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#6e2036" flood-opacity=".28"/></filter>
+            <filter id="ks" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#5e1422" flood-opacity=".28"/></filter>
           </defs>
           <polygon points="200,12 388,200 200,388 12,200" fill="url(#kg2)" filter="url(#ks)"/>
           <polygon points="200,46 354,200 200,354 46,200" fill="url(#kg1)"/>
-          <polygon points="200,56 344,200 200,344 56,200" fill="none" stroke="#d9a441" stroke-width="1.6"/>
-          <polygon points="200,28 372,200 200,372 28,200" fill="none" stroke="#f1c76b" stroke-width="1" stroke-dasharray="2 5"/>
+          <polygon points="200,56 344,200 200,344 56,200" fill="none" stroke="#d9981f" stroke-width="1.6"/>
+          <polygon points="200,28 372,200 200,372 28,200" fill="none" stroke="#e9b13b" stroke-width="1" stroke-dasharray="2 5"/>
           ${edge.join('')}
-          ${buta(122, 200, -30, 1.4, '#c9506f')}${buta(278, 200, 150, 1.4, '#c9506f')}${buta(200, 120, 60, 1.15, '#d9a441')}${buta(200, 280, 240, 1.15, '#d9a441')}
-          ${petals}<circle cx="200" cy="200" r="11" fill="#d9a441"/><circle cx="200" cy="200" r="5" fill="#fffaf0"/>
+          ${buta(122, 200, -30, 1.4, '#c25b66')}${buta(278, 200, 150, 1.4, '#c25b66')}${buta(200, 120, 60, 1.15, '#d9981f')}${buta(200, 280, 240, 1.15, '#d9981f')}
+          ${petals}<circle cx="200" cy="200" r="11" fill="#d9981f"/><circle cx="200" cy="200" r="5" fill="#fffaf0"/>
           <polygon points="200,12 388,200 200,388 12,200" fill="url(#sheen)" opacity=".5" transform="rotate(-18 200 200)"/>
-          ${hs.map((p, i) => `<g class="vz-hot" data-i="${i}" role="button" tabindex="0" aria-label="${p.t}" transform="translate(${p.x} ${p.y})"><circle class="pulse" r="14" fill="#8f2f4a" opacity=".35"/><circle class="dot" r="14"/><text y="4.5">${i + 1}</text></g>`).join('')}
+          ${hs.map((p, i) => `<g class="vz-hot" data-i="${i}" role="button" tabindex="0" aria-label="${p.t}" transform="translate(${p.x} ${p.y})"><circle class="pulse" r="14" fill="#7c1b2c" opacity=".35"/><circle class="dot" r="14"/><text y="4.5">${i + 1}</text></g>`).join('')}
         </svg>
         <div class="vz-hotlist">${hs.map((p, i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}"><i>${i + 1}</i><strong>${p.t}</strong><span>${p.d}</span></button>`).join('')}</div>
       </div>
@@ -272,7 +245,6 @@
      UNIMATCH
      ====================================================================== */
   M['unimatch.html'] = function () {
-    afterBanner(linkBar(LIVE['unimatch.html']));
     const wrap = h('<div class="vz-after"></div>');
     wrap.append(unimatchFlow());
     afterColumns(wrap);
@@ -314,27 +286,26 @@
      IDEAS
      ====================================================================== */
   M['ideas.html'] = function () {
-    const a = $('#digital-archive'), f = $('#historical-fitness'), s = $('#spark');
-    if (a) a.prepend(archiveIllus());
-    if (f) f.prepend(fitnessIllus());
-    if (s) s.append(sparkIllus());
+    const a = $('[data-idea="regional-archive"]'), f = $('[data-idea="historical-fitness"]');
+    if (a) a.append(archiveIllus());
+    if (f) f.append(fitnessIllus());
   };
 
   function archiveIllus() {
-    const books = ['#c9506f', '#5f86e0', '#d9a441', '#4f9a82'].map((c, i) => `<rect x="${44 + (i % 2) * 8}" y="${160 - i * 26}" width="${96 - (i % 2) * 8}" height="22" rx="4" fill="${c}"/><rect x="${52 + (i % 2) * 8}" y="${167 - i * 26}" width="28" height="3" rx="1.5" fill="#fff" opacity=".6"/>`).join('');
+    const books = ['#c25b66', '#3b55a5', '#d9981f', '#1e7671'].map((c, i) => `<rect x="${44 + (i % 2) * 8}" y="${160 - i * 26}" width="${96 - (i % 2) * 8}" height="22" rx="4" fill="${c}"/><rect x="${52 + (i % 2) * 8}" y="${167 - i * 26}" width="28" height="3" rx="1.5" fill="#fff" opacity=".6"/>`).join('');
     return h(`<div class="vz-illus"><svg viewBox="0 0 600 220" role="img" aria-label="Illustration: old books are scanned and become a searchable online collection">
       ${books}
-      <path d="M154 120h50" stroke="#9aa6c3" stroke-width="2" stroke-dasharray="4 5" fill="none"/><path d="M200 113l8 7-8 7" stroke="#9aa6c3" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <rect x="226" y="56" width="132" height="112" rx="14" fill="#fff" stroke="#c9d3ea" stroke-width="2"/>
+      <path d="M154 120h50" stroke="#8d97b5" stroke-width="2" stroke-dasharray="4 5" fill="none"/><path d="M200 113l8 7-8 7" stroke="#8d97b5" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="226" y="56" width="132" height="112" rx="0" fill="#fff" stroke="#d5dae6" stroke-width="2"/>
       <rect x="262" y="72" width="60" height="80" rx="4" fill="#f6ecda" stroke="#e0cfae"/>
       <path d="M270 90h44M270 102h44M270 114h30M270 126h38" stroke="#b9a37a" stroke-width="3" stroke-linecap="round"/>
-      <g class="vz-scan"><rect x="236" y="70" width="112" height="4" rx="2" fill="#5f86e0" opacity=".9"/><rect x="236" y="62" width="112" height="20" fill="#5f86e0" opacity=".12"/></g>
-      <path d="M368 120h34" stroke="#9aa6c3" stroke-width="2" stroke-dasharray="4 5" fill="none"/><path d="M398 113l8 7-8 7" stroke="#9aa6c3" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <rect x="418" y="40" width="160" height="140" rx="14" fill="#fff" stroke="#c9d3ea" stroke-width="2"/>
-      <path d="M418 54a14 14 0 0114-14h132a14 14 0 0114 14v12H418z" fill="#eaf0fc"/><circle cx="436" cy="53" r="4" fill="#e0745f"/><circle cx="450" cy="53" r="4" fill="#d9a441"/><circle cx="464" cy="53" r="4" fill="#4f9a82"/>
-      <rect x="432" y="76" width="132" height="18" rx="9" fill="#f1f4fa"/><circle cx="445" cy="85" r="4" fill="none" stroke="#7b8aa6" stroke-width="1.6"/>
-      ${[0, 1, 2].map(i => `<rect x="432" y="${104 + i * 24}" width="20" height="18" rx="3" fill="${['#c9506f', '#5f86e0', '#4f9a82'][i]}" opacity=".85"/><rect x="460" y="${106 + i * 24}" width="${96 - i * 14}" height="5" rx="2.5" fill="#cfd6e6"/><rect x="460" y="${115 + i * 24}" width="${60 - i * 6}" height="4" rx="2" fill="#e3e8f2"/>`).join('')}
-      <text x="94" y="206" text-anchor="middle" font-size="11" fill="#6b7280" class="mono">REGIONAL BOOKS</text><text x="292" y="206" text-anchor="middle" font-size="11" fill="#6b7280" class="mono">DIGITIZE</text><text x="498" y="206" text-anchor="middle" font-size="11" fill="#6b7280" class="mono">DISCOVER</text>
+      <g class="vz-scan"><rect x="236" y="70" width="112" height="4" rx="2" fill="#3b55a5" opacity=".9"/><rect x="236" y="62" width="112" height="20" fill="#3b55a5" opacity=".12"/></g>
+      <path d="M368 120h34" stroke="#8d97b5" stroke-width="2" stroke-dasharray="4 5" fill="none"/><path d="M398 113l8 7-8 7" stroke="#8d97b5" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="418" y="40" width="160" height="140" rx="0" fill="#fff" stroke="#d5dae6" stroke-width="2"/>
+      <path d="M418 54a14 14 0 0114-14h132a14 14 0 0114 14v12H418z" fill="#eaf0fc"/><circle cx="436" cy="53" r="4" fill="#a62639"/><circle cx="450" cy="53" r="4" fill="#d9981f"/><circle cx="464" cy="53" r="4" fill="#1e7671"/>
+      <rect x="432" y="76" width="132" height="18" rx="0" fill="#f1f4fa"/><circle cx="445" cy="85" r="4" fill="none" stroke="#535c7c" stroke-width="1.6"/>
+      ${[0, 1, 2].map(i => `<rect x="432" y="${104 + i * 24}" width="20" height="18" rx="3" fill="${['#c25b66', '#3b55a5', '#1e7671'][i]}" opacity=".85"/><rect x="460" y="${106 + i * 24}" width="${96 - i * 14}" height="5" rx="2.5" fill="#cfd6e6"/><rect x="460" y="${115 + i * 24}" width="${60 - i * 6}" height="4" rx="2" fill="#e3e8f2"/>`).join('')}
+      <text x="94" y="206" text-anchor="middle" font-size="11" fill="#535c7c" class="mono">REGIONAL BOOKS</text><text x="292" y="206" text-anchor="middle" font-size="11" fill="#535c7c" class="mono">DIGITIZE</text><text x="498" y="206" text-anchor="middle" font-size="11" fill="#535c7c" class="mono">DISCOVER</text>
     </svg></div>`);
   }
 
@@ -342,9 +313,9 @@
     const d = 'M30 170 C110 170 110 70 190 80 C270 90 250 170 330 150 C400 132 380 50 460 56 C520 60 540 110 572 96';
     const node = h(`<div class="vz-illus"><svg viewBox="0 0 600 220" role="img" aria-label="Illustration: a winding campaign route that advances as exercise milestones are reached">
       <path class="route-bg" d="${d}" fill="none" stroke="#d4dcef" stroke-width="10" stroke-linecap="round"/>
-      <path class="route" d="${d}" fill="none" stroke="#5f86e0" stroke-width="10" stroke-linecap="round"/>
+      <path class="route" d="${d}" fill="none" stroke="#3b55a5" stroke-width="10" stroke-linecap="round"/>
       <g class="flags"></g>
-      <g class="runner"><circle r="16" fill="#fff" stroke="#5f86e0" stroke-width="3"/><circle r="6" fill="#5f86e0"/></g>
+      <g class="runner"><circle r="16" fill="#fff" stroke="#3b55a5" stroke-width="3"/><circle r="6" fill="#3b55a5"/></g>
     </svg>
     <div class="vz-illus-ctl"><div class="vz-range"><label>Imagined training progress <output>0 min</output></label><input type="range" min="0" max="100" value="0" aria-label="Imagined training progress"></div>
       <p class="vz-note" style="margin-top:.7rem"><b>Concept sketch.</b> Exercise milestones could move a user through an interactive account of a historical campaign.</p></div></div>`);
@@ -354,170 +325,19 @@
     const upd = () => {
       const v = +inp.value / 100, p = path.getPointAtLength(len * v);
       path.style.strokeDashoffset = len * (1 - v); runner.setAttribute('transform', `translate(${p.x} ${p.y})`);
-      $$('.fl', flags).forEach(g => { const on = v >= +g.dataset.m - .001; g.querySelector('circle').setAttribute('stroke', on ? '#4f9a82' : '#c4cde3'); g.querySelector('circle').setAttribute('fill', on ? '#dcefe7' : '#fff'); g.querySelector('text').setAttribute('fill', on ? '#2f6b57' : '#7b8aa6'); });
+      $$('.fl', flags).forEach(g => { const on = v >= +g.dataset.m - .001; g.querySelector('circle').setAttribute('stroke', on ? '#1e7671' : '#d5dae6'); g.querySelector('circle').setAttribute('fill', on ? '#dcedeb' : '#fff'); g.querySelector('text').setAttribute('fill', on ? '#155652' : '#535c7c'); });
       out.textContent = Math.round(v * 60) + ' min'; setRange(inp);
     };
     const build = () => {
       try { len = path.getTotalLength(); } catch (e) { }
       path.style.strokeDasharray = len;
-      flags.innerHTML = [0.2, 0.4, 0.6, 0.8, 1].map((m, i) => { const p = path.getPointAtLength(len * m); return `<g class="fl" data-m="${m}" transform="translate(${p.x} ${p.y})"><circle r="12" fill="#fff" stroke="#c4cde3" stroke-width="2"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#7b8aa6">${i + 1}</text></g>`; }).join('');
+      flags.innerHTML = [0.2, 0.4, 0.6, 0.8, 1].map((m, i) => { const p = path.getPointAtLength(len * m); return `<g class="fl" data-m="${m}" transform="translate(${p.x} ${p.y})"><circle r="12" fill="#fff" stroke="#d5dae6" stroke-width="2"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#535c7c">${i + 1}</text></g>`; }).join('');
       upd();
     };
     inp.addEventListener('input', upd);
     requestAnimationFrame(build);
     return node;
   }
-
-  function sparkIllus() {
-    const person = (x, y, c, o = 1, dash = '') => `<g transform="translate(${x} ${y})" opacity="${o}"><circle r="22" fill="#fff" stroke="${c}" stroke-width="2.5" ${dash}/><circle cy="-4" r="6" fill="${c}"/><path d="M-11 12c2-8 20-8 22 0" fill="${c}"/></g>`;
-    return h(`<div class="vz-illus" style="margin-top:1.4rem"><svg viewBox="0 0 600 200" role="img" aria-label="Illustration: a team of four, with one member stepping into a coordination role shortly before the deadline">
-      <path d="M40 160h520" stroke="#cfd7ea" stroke-width="4" stroke-linecap="round"/>
-      <path d="M40 160h330" stroke="#5f86e0" stroke-width="4" stroke-linecap="round"/>
-      <path d="M370 160h190" stroke="#4f9a82" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="370" cy="160" r="8" fill="#fff" stroke="#e0745f" stroke-width="3"/>
-      <rect x="548" y="144" width="22" height="32" rx="4" fill="#fff" stroke="#171a22" stroke-width="2"/><path d="M552 154h14M552 160h14M552 166h8" stroke="#171a22" stroke-width="1.6"/>
-      <text x="40" y="192" font-size="10.5" class="mono" fill="#6b7280">START</text><text x="370" y="192" text-anchor="middle" font-size="10.5" class="mono" fill="#6b7280">1–2 WEEKS BEFORE</text><text x="559" y="192" text-anchor="middle" font-size="10.5" class="mono" fill="#6b7280">DEADLINE</text>
-      ${person(90, 78, '#5f86e0')}${person(160, 70, '#5f86e0')}${person(230, 84, '#9aa6c3', .5, 'stroke-dasharray="4 4"')}
-      <text x="230" y="124" text-anchor="middle" font-size="10" fill="#8a93a6" class="mono">LEAD DISENGAGES</text>
-      <g transform="translate(420 76)"><circle r="31" fill="#dcefe7" stroke="#4f9a82" stroke-width="3"/><circle cy="-5" r="8" fill="#4f9a82"/><path d="M-14 15c3-10 25-10 28 0" fill="#4f9a82"/></g>
-      <path d="M262 62c40-26 96-26 126 4" fill="none" stroke="#4f9a82" stroke-width="2.4" stroke-dasharray="4 5"/><path d="M382 60l8 7-10 3" fill="none" stroke="#4f9a82" stroke-width="2.4" stroke-linecap="round"/>
-      <text x="420" y="130" text-anchor="middle" font-size="12" fill="#2f6b57" font-weight="700">Nurlan coordinates</text>
-      <text x="40" y="30" font-size="11" fill="#6b7280" class="mono">TEAM OF FOUR · AI EDUCATION PROPOSAL</text>
-    </svg></div>`);
-  }
-
-  /* ======================================================================
-     EXPERIENCE
-     ====================================================================== */
-  M['experience.html'] = function () {
-    const dp = $('.dark-panel');
-    const tl = timelineCard({
-      eyebrow: 'Institutional milestones', title: 'Thirteen months of learning inside institutions', sub: 'From a farming bootcamp to a conference stage.',
-      items: [
-        { pos: dayPos(0), up: true, date: 'Sep 2025', title: 'Precision-agriculture bootcamp', sub: 'Agrarian Innovation Center · Shamakhi' },
-        { pos: dayPos(24), up: false, date: 'Oct 2025', title: 'Startup meeting', sub: 'Ministry of Agriculture · Baku' },
-        { pos: dayPos(336), up: true, date: 'Aug 2026', title: 'First place', sub: 'Agrarian Innovation Center · Qusar' },
-        { pos: dayPos(391), up: false, date: 'Oct 2026', title: 'EYBA Autumn Conference', sub: 'Invited youth speaker · Baku' }
-      ]
-    });
-    if (dp) { dp.before(tl); hideOriginal(dp); }
-    const bse = $('#bse-card');
-    if (bse) {
-      const w = card({
-        eyebrow: 'Commerce Department', title: 'Thirteen weeks, July 3 – September 30, 2026',
-        body: `<div class="vz-weeks">${Array.from({ length: 13 }, (_, i) => `<i style="transition-delay:${i * 70}ms" title="Week ${i + 1}"></i>`).join('')}</div>
-        <div class="vz-weeks-lbl"><span>Jul 3</span><span>Week 7</span><span>Sep 30</span></div>
-        <div class="vz-tags"><span class="vz-tag is-blue">Corporate outreach</span><span class="vz-tag is-blue">Event organization</span><span class="vz-tag is-blue">Market research</span><span class="vz-tag">Not trading or investment management</span></div>`
-      });
-      w.style.margin = '1.4rem 0 0'; bse.append(w);
-      const weeks = $('.vz-weeks', w); seen(w, () => weeks.classList.add('in'));
-    }
-    const other = $$('section.prose', $('.page-content')).pop();
-    if (other) {
-      const c = h(`<div class="vz-chip-grid vz-rv" style="margin:1.2rem 0">${chip('briefcase', 'Baku Stock Exchange', '#5f86e0')}${chip('briefcase', 'ABB', '#e0745f')}${chip('briefcase', 'McDonald’s', '#d9a441')}</div>`);
-      const hd = $('h2', other); (hd || other).after(c);
-    }
-  };
-
-  /* ======================================================================
-     LEADERSHIP
-     ====================================================================== */
-  M['leadership.html'] = function () {
-    const cols = $$('.page-content > .two-col');
-    if (cols[0]) {
-      const club = card({
-        eyebrow: 'How the club runs', title: 'A place to explore history beyond the curriculum',
-        body: `<div class="vz-cycle">
-          <div><b>1</b>Recruit members</div><div><b>2</b>Plan meetings</div><div><b>3</b>Select readings</div><div><b>4</b>Lead discussion</div><div><b>5</b>Present &amp; interpret</div></div>
-          <div style="margin-top:1.3rem"><div class="vz-ribbon-lbl"><span>Participants · approximately 11–20 reported</span></div>
-          <div class="vz-dots" style="grid-template-columns:repeat(20,1fr);max-width:640px;margin-top:.5rem">${Array.from({ length: 20 }, (_, i) => `<i style="transition-delay:${i * 40}ms;background:${i >= 11 ? '#c9d6f3' : '#5f86e0'}"></i>`).join('')}</div></div>`
-      });
-      club.style.margin = '1.4rem 0'; cols[0].after(club);
-      const dots = $('.vz-dots', club); seen(club, () => dots.classList.add('in'));
-    }
-    if (cols[1]) {
-      const topics = ['Personal information', 'Passwords', 'Verification codes', 'Bank-card details', 'Suspicious links', 'Online fraud', 'Privacy', 'When to seek adult support'];
-      const ey = card({
-        eyebrow: 'European Young Bar Association · Oct 8–11, 2026', title: 'Two student voices, chosen from 28 schools',
-        sub: '“Digital Safety Begins in Childhood”, presented by Nurlan and Jamal Naghizade after a selection process involving representatives from 28 schools across Azerbaijan.',
-        body: `<div class="vz-dots" style="grid-template-columns:repeat(14,1fr)">${Array.from({ length: 28 }, (_, i) => `<i class="${i === 8 || i === 19 ? 'me' : ''}" style="transition-delay:${i * 35}ms"></i>`).join('')}</div>
-        <p class="vz-note"><b>28 schools</b> · the two highlighted dots mark the presenters; positions are decorative.</p>
-        <div class="vz-ribbon-lbl" style="margin-top:1.1rem"><span>Topics covered</span></div>
-        <div class="vz-tags" style="margin-top:.4rem">${topics.map((t, i) => `<span class="vz-tag ${i % 3 === 0 ? 'is-blue' : i % 3 === 1 ? 'is-green' : ''}">${t}</span>`).join('')}</div>`
-      });
-      ey.style.margin = '1.4rem 0'; cols[1].after(ey);
-      const dots = $('.vz-dots', ey); seen(ey, () => dots.classList.add('in'));
-    }
-  };
-
-  /* ======================================================================
-     ABOUT
-     ====================================================================== */
-  M['about.html'] = function () {
-    const er = $('.about-education-visual .education-route');
-    if (er) {
-      const X0 = 2016, X1 = 2026.4, W = 800, pad = 24, x = y => pad + (y - X0) / (X1 - X0) * (W - pad * 2);
-      const bars = [
-        { a: 2016, b: 2020, lane: 0, t: 'Baku', s: 'School-Lyceum No. 6', c: '#5f86e0' },
-        { a: 2019, b: 2020, lane: 1, t: 'Mingachevir', s: '', c: '#d9a441' },
-        { a: 2020, b: 2024, lane: 0, t: 'Baku', s: 'School-Lyceum No. 6', c: '#5f86e0' },
-        { a: 2024, b: 2026.3, lane: 0, t: 'Landau', s: 'Grade 11', c: '#4f9a82' }
-      ];
-      const svg = `<svg viewBox="0 0 ${W} 165" role="img" aria-label="Timeline of schools from 2016 to now">
-        ${[2016, 2018, 2020, 2022, 2024, 2026].map(y => `<line x1="${x(y)}" x2="${x(y)}" y1="10" y2="124" stroke="#e7e9ee" stroke-dasharray="3 5"/><text x="${x(y)}" y="150" text-anchor="middle" font-size="12" fill="#8a93a6" class="mono">${y}</text>`).join('')}
-        ${bars.map((b, i) => { const yy = 14 + b.lane * 54, w = x(b.b) - x(b.a) - 3, narrow = w < 110; return `<g class="bar" style="opacity:0;transform:translateY(8px);transition:opacity .7s ${i * .15}s,transform .7s ${i * .15}s"><rect x="${x(b.a)}" y="${yy}" width="${w}" height="44" rx="12" fill="${b.c}"/>${narrow ? `<text x="${x(b.b) + 10}" y="${yy + 19}" font-size="13" font-weight="700" fill="#7b5a14">${b.t}</text><text x="${x(b.b) + 10}" y="${yy + 35}" font-size="10.5" fill="#8a93a6">School No. 10 · 2019–2020</text>` : `<text x="${x(b.a) + 14}" y="${yy + 19}" font-size="13" font-weight="700" fill="#fff">${b.t}</text><text x="${x(b.a) + 14}" y="${yy + 35}" font-size="10.5" fill="#fff" opacity=".9">${b.s}</text>`}</g>`; }).join('')}
-      </svg>`;
-      const rt = h(`<div class="vz vz-rv" style="margin:1rem 0 1.4rem"><div class="vz-eyebrow">Schools over time</div>${svg}</div>`);
-      er.before(rt);
-      seen(rt, () => $$('.bar', rt).forEach(b => { b.style.opacity = 1; b.style.transform = 'none'; }));
-    }
-    const st = $('.about-stats .stats');
-    if (st) {
-      const ring = (max, label, color) => {
-        const r = 52, C = 2 * Math.PI * r;
-        return `<div class="vz-ring"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="${r}" fill="none" stroke="#eef1f7" stroke-width="12"/><circle class="arc" cx="66" cy="66" r="${r}" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round" transform="rotate(-90 66 66)" style="--len:${C.toFixed(1)}"/><text x="66" y="64" text-anchor="middle" font-size="26" font-weight="600" fill="#171a22" letter-spacing="-1" class="num">0</text><text x="66" y="84" text-anchor="middle" font-size="11" fill="#8a93a6" class="mono">OF ${max}</text></svg><span>${label}</span></div>`;
-      };
-      const vals = [1480, 760, 720], maxes = [1600, 800, 800];
-      const rings = h(`<div class="vz-rings vz-rv">${ring(1600, 'SAT superscore', '#5f86e0')}${ring(800, 'SAT mathematics', '#4f9a82')}${ring(800, 'SAT reading &amp; writing', '#d9a441')}</div>`);
-      st.before(rings); hideOriginal(st);
-      $$('.vz-ring', rings).forEach((r, i) => { const C = 2 * Math.PI * 52; r.style.setProperty('--off', (C * (1 - vals[i] / maxes[i])).toFixed(1)); });
-      seen(rings, () => $$('.vz-ring', rings).forEach((r, i) => {
-        r.classList.add('in'); const t = r.querySelector('.num'), t0 = performance.now();
-        if (reduce) { t.textContent = vals[i]; return; }
-        const tick = n => { const p = clamp((n - t0) / 1500, 0, 1); t.textContent = Math.round(vals[i] * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); };
-        requestAnimationFrame(tick);
-      }));
-    }
-  };
-
-  /* ======================================================================
-     HOME
-     ====================================================================== */
-  M['index.html'] = function () {
-    const row = $('.about-preview .lens-row');
-    if (row) {
-      const L = [
-        ['Economics', 'How choices work', 'Markets, incentives, risk and the forces that connect individual decisions to larger systems.', '#5f86e0', 'cx="140" cy="140"'],
-        ['History', 'How we got here', 'Stories, institutions and turning points that still shape the way societies think and act.', '#d9a441', 'cx="220" cy="140"'],
-        ['Philosophy', 'What matters', 'Questions about responsibility, fairness and what we mean when we call something progress.', '#4f9a82', 'cx="180" cy="208"']
-      ];
-      const venn = h(`<div class="vz-venn vz-rv">
-        <svg viewBox="0 0 360 330" role="img" aria-label="Three overlapping circles: economics, history and philosophy">
-          ${L.map((l, i) => `<g class="c c${i}" data-i="${i}"><circle ${l[4]} r="92" fill="${l[3]}" fill-opacity=".34" stroke="${l[3]}" stroke-width="2"/></g>`).join('')}
-          <text x="104" y="116" font-size="14" font-weight="700" fill="#243b78" text-anchor="middle" pointer-events="none">Economics</text>
-          <text x="256" y="116" font-size="14" font-weight="700" fill="#7b5a14" text-anchor="middle" pointer-events="none">History</text>
-          <text x="180" y="266" font-size="14" font-weight="700" fill="#2f6b57" text-anchor="middle" pointer-events="none">Philosophy</text>
-          <circle cx="180" cy="168" r="24" fill="#fff" stroke="#171a22" stroke-width="1.5" pointer-events="none"/><text x="180" y="165" font-size="9" text-anchor="middle" font-weight="700" fill="#171a22" class="mono" pointer-events="none">ONE</text><text x="180" y="176" font-size="8" text-anchor="middle" font-weight="700" fill="#171a22" class="mono" pointer-events="none">CURIOSITY</text>
-        </svg>
-        <div class="vz-venn-list">${L.map((l, i) => `<button type="button" data-i="${i}" style="--c:${l[3]}"><strong>0${i + 1} · ${l[0]}: ${l[1]}</strong><span>${l[2]}</span></button>`).join('')}</div>
-      </div>`);
-      row.before(venn); hideOriginal(row);
-      const set = i => { venn.classList.remove('hov-0', 'hov-1', 'hov-2'); $$('.vz-venn-list button', venn).forEach((b, k) => b.classList.toggle('on', k === i)); if (i !== null) venn.classList.add('hov-' + i); };
-      $$('.vz-venn-list button', venn).forEach(b => { const i = +b.dataset.i; b.addEventListener('mouseenter', () => set(i)); b.addEventListener('focus', () => set(i)); b.addEventListener('mouseleave', () => set(null)); b.addEventListener('blur', () => set(null)); });
-      $$('.c', venn).forEach(c => { const i = +c.dataset.i; c.addEventListener('mouseenter', () => set(i)); c.addEventListener('mouseleave', () => set(null)); });
-    }
-    projectFilter($('.work-preview .notebook-grid'));
-  };
 
   /* ======================================================================
      PROJECT VISUALS · FeeLens (purchase-schedules) and Rehabilitation
@@ -557,13 +377,10 @@
         <div class="delta"><div><b>+182</b><span>more correct responses</span></div><div><b>≈3.2×</b><span>266 ÷ 84</span></div><div><b>+217%</b><span>increase</span></div></div>
       </div><p class="vz-note"><b>Computed</b> from the two reported counts. The entry does not give the number of questions asked, so no percentage-correct is claimed.</p>` });
     out.append(ba);
-    seen(ba, () => { $$('.bar', ba).forEach(b => b.style.width = b.dataset.w + '%'); $$('b[data-to]', ba).forEach(n => { const to = +n.dataset.to, t0 = performance.now(); (function k(t) { const p = clamp((t - t0) / 1300, 0, 1); n.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1 && !reduce) requestAnimationFrame(k); else n.textContent = to; })(t0); }); });
+    seen(ba, () => { $$('.bar', ba).forEach(b => b.style.width = b.dataset.w + '%'); $$('b[data-to]', ba).forEach(n => { n.textContent = n.dataset.to; }); });
 
     /* 4 · hours */
     const weeks = Array.from({ length: 18 }, (_, i) => `<i style="--d:${i * 45}ms"><em>${i + 1}</em></i>`).join('');
-    const hrs = card({ eyebrow: 'Time invested', title: '5 hours a week for 18 weeks',
-      sub: 'Each tile is one week of work: 5 hours × 18 weeks = 90 hours.', body: `<div class="vz-fl-weeks">${weeks}</div>` });
-    out.append(hrs); seen(hrs, () => hrs.classList.add('go'));
 
     /* 5 · illustrative fees vs entry-timing explorer */
     const PATHS = {
@@ -659,14 +476,14 @@
           <div><div class="vz-tp-l">Match context</div><div class="vz-seg" role="group" aria-label="Match context"><button type="button" data-m="early" aria-pressed="true">Early, 0–0</button><button type="button" data-m="late" aria-pressed="false">Late, 1–1</button><button type="button" data-m="final" aria-pressed="false">Final minute, trailing</button></div></div>
         </div>
         <div class="vz-tp-scene"><svg viewBox="0 0 360 220" role="img" aria-label="A football pitch with a challenge and a referee, surrounded by a crowd">
-          <rect width="360" height="220" rx="14" fill="#1f5a3a"/>
+          <rect width="360" height="220" rx="0" fill="#1f5a3a"/>
           <g class="crowd"></g>
           <g fill="none" stroke="#f4efe0" stroke-width="1.6" opacity=".8"><rect x="50" y="36" width="260" height="148" rx="3"/><line x1="180" y1="36" x2="180" y2="184"/><circle cx="180" cy="110" r="22"/></g>
-          <g class="pl"><circle cx="160" cy="112" r="7" fill="#5f86e0" stroke="#fff" stroke-width="1.5"/><circle cx="176" cy="104" r="7" fill="#e0745f" stroke="#fff" stroke-width="1.5"/></g>
+          <g class="pl"><circle cx="160" cy="112" r="7" fill="#3b55a5" stroke="#fff" stroke-width="1.5"/><circle cx="176" cy="104" r="7" fill="#a62639" stroke="#fff" stroke-width="1.5"/></g>
           <path d="M163 110 L172 106" stroke="#fff" stroke-width="2" stroke-dasharray="2 2"/>
-          <circle cx="198" cy="132" r="7" fill="#171a22" stroke="#e8c46a" stroke-width="2"/>
+          <circle cx="198" cy="132" r="7" fill="#17214b" stroke="#e9b13b" stroke-width="2"/>
           <text x="198" y="152" font-size="8" fill="#f4efe0" text-anchor="middle" font-family="DM Mono,monospace">REFEREE</text>
-          <g class="flag"><rect x="52" y="38" width="20" height="12" rx="2" fill="#5f86e0"/></g>
+          <g class="flag"><rect x="52" y="38" width="20" height="12" rx="2" fill="#3b55a5"/></g>
           <text class="clock" x="308" y="30" font-size="11" fill="#f4efe0" text-anchor="end" font-family="DM Mono,monospace" font-weight="500"></text>
         </svg>
         <div class="vz-tp-cap"><b>Same challenge.</b> <span class="msg"></span></div></div></div>
@@ -677,11 +494,11 @@
     const crowd = $('.crowd', sc);
     function paint() {
       const n = [10, 34, 70][st.c], dots = [];
-      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, rx = 168 + (i % 3) * 6, ry = 100 + (i % 3) * 5; dots.push(`<circle cx="${180 + rx * Math.cos(a)}" cy="${110 + ry * Math.sin(a)}" r="${2.2 + st.c * .7}" fill="${st.t === 'home' ? '#5f86e0' : st.t === 'away' ? '#e0745f' : '#f4efe0'}" opacity=".85"/>`); }
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, rx = 168 + (i % 3) * 6, ry = 100 + (i % 3) * 5; dots.push(`<circle cx="${180 + rx * Math.cos(a)}" cy="${110 + ry * Math.sin(a)}" r="${2.2 + st.c * .7}" fill="${st.t === 'home' ? '#3b55a5' : st.t === 'away' ? '#a62639' : '#f4efe0'}" opacity=".85"/>`); }
       crowd.innerHTML = dots.join('');
       $('#tpc', sc).textContent = ['Quiet', 'Loud', 'Roaring'][st.c];
       setRange($('#tpci', sc));
-      $('.flag rect', sc).setAttribute('fill', st.t === 'home' ? '#5f86e0' : st.t === 'away' ? '#e0745f' : '#cfd5df');
+      $('.flag rect', sc).setAttribute('fill', st.t === 'home' ? '#3b55a5' : st.t === 'away' ? '#a62639' : '#d5dae6');
       $('.clock', sc).textContent = { early: "12' · 0–0", late: "78' · 1–1", final: "90+3' · trailing" }[st.m];
       $('.msg', sc).textContent = `${CROWD[st.c]}, ${{ neutral: 'no side to favour', home: 'the crowd backing the home side', away: 'the crowd backing the visitors' }[st.t]}, ${{ early: 'early in a goalless match', late: 'late in a level match', final: 'in the final minute with one team trailing' }[st.m]}. The question: does the decision change?`;
     }
@@ -708,11 +525,11 @@
 
     /* five biases */
     const BIAS = [
-      ['Crowd Pressure', 'Whether crowd noise and spectators’ reactions influence refereeing decisions.', 'wave', '#e0745f'],
-      ['Team Loyalty', 'Whether individuals make more favorable decisions toward teams they support.', 'star', '#5f86e0'],
-      ['Authority Bias', 'Whether a player’s reputation or perceived status affects judgment.', 'user', '#d9a441'],
-      ['Herd Mentality', 'Whether exposure to other participants’ decisions influences independent judgment.', 'net', '#8a74d6'],
-      ['Situational Bias', 'Whether the match score, remaining time and importance of a match affect decision-making.', 'chart', '#4f9a82']
+      ['Crowd Pressure', 'Whether crowd noise and spectators’ reactions influence refereeing decisions.', 'wave', '#a62639'],
+      ['Team Loyalty', 'Whether individuals make more favorable decisions toward teams they support.', 'star', '#3b55a5'],
+      ['Authority Bias', 'Whether a player’s reputation or perceived status affects judgment.', 'user', '#d9981f'],
+      ['Herd Mentality', 'Whether exposure to other participants’ decisions influences independent judgment.', 'net', '#7a4b48'],
+      ['Situational Bias', 'Whether the match score, remaining time and importance of a match affect decision-making.', 'chart', '#1e7671']
     ];
     const bz = card({ eyebrow: 'Research objectives', title: 'Five categories of behavioral bias', sub: 'Choose a bias to see the question the project asks about it.',
       body: `<div class="vz-tp-bias"><div class="tabs" role="tablist">${BIAS.map((b, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-i="${i}" style="--c:${b[3]}"><span class="ic">${ICON[b[2]]}</span><span>${b[0]}</span></button>`).join('')}</div>
@@ -750,9 +567,9 @@
 
     /* team */
     const TEAM = [
-      ['Nurlan', 'Co-Creator & Research Lead', 'Research methodology and statistical analysis', ['Formulating research questions and hypotheses', 'Designing controlled behavioral experiments', 'Establishing experimental variables and control groups', 'Developing statistical methodology', 'Analyzing collected data and interpreting behavioral patterns', 'Preparing research reports and conclusions'], '#4f9a82'],
-      ['Ilyas', 'Co-Creator & Technical Lead', 'Website and database development', ['Developing the website and participant interface', 'Building interactive football simulation systems', 'Implementing experimental randomization', 'Developing database infrastructure', 'Ensuring secure and reliable data collection', 'Building the public research dashboard'], '#5f86e0'],
-      ['Leyli', 'Co-Creator & Sports Research Lead', 'Sports scenarios and participant recruitment', ['Designing realistic football scenarios', 'Researching official refereeing regulations', 'Ensuring the sporting accuracy of experiments', 'Recruiting participants', 'Coordinating outreach to schools and sports communities', 'Collecting participant feedback to improve the experiments'], '#d9a441']
+      ['Nurlan', 'Co-Creator & Research Lead', 'Research methodology and statistical analysis', ['Formulating research questions and hypotheses', 'Designing controlled behavioral experiments', 'Establishing experimental variables and control groups', 'Developing statistical methodology', 'Analyzing collected data and interpreting behavioral patterns', 'Preparing research reports and conclusions'], '#1e7671'],
+      ['Ilyas', 'Co-Creator & Technical Lead', 'Website and database development', ['Developing the website and participant interface', 'Building interactive football simulation systems', 'Implementing experimental randomization', 'Developing database infrastructure', 'Ensuring secure and reliable data collection', 'Building the public research dashboard'], '#3b55a5'],
+      ['Leyli', 'Co-Creator & Sports Research Lead', 'Sports scenarios and participant recruitment', ['Designing realistic football scenarios', 'Researching official refereeing regulations', 'Ensuring the sporting accuracy of experiments', 'Recruiting participants', 'Coordinating outreach to schools and sports communities', 'Collecting participant feedback to improve the experiments'], '#d9981f']
     ];
     const tm = card({ eyebrow: 'Founding team', title: 'Three co-creators, three responsibilities', sub: 'Select a person to see what they own.',
       body: `<div class="vz-tp-team2"><div class="tabs">${TEAM.map((t, i) => `<button type="button" aria-pressed="${i === 0}" data-i="${i}" style="--c:${t[4]}"><span class="av">${t[0][0]}</span><span><b>${t[0]}</b><small>${t[1]}</small></span></button>`).join('')}</div><div class="pane"></div></div>` });
@@ -788,16 +605,12 @@
     const sk = card({ eyebrow: 'Technology stack', title: 'Built for football analytics and statistics',
       body: `<div class="chips vz-tp-stack">${TS.map(x => `<span>${x}</span>`).join('')}</div>` });
     out.append(sk);
-    const vs = h(`<section class="vz vz-rv vz-tp-quote"><div class="vz-eyebrow">Long-term vision</div>
+    const vs = h(`<section class="vz vz-rv in vz-tp-quote"><div class="vz-eyebrow">Long-term vision</div>
       <blockquote>When we watch a sporting event, are we judging what actually happened, or what we want to believe happened?</blockquote>
       <p>The Twelfth Player aims to grow into an independent experimental research platform on human judgment in competitive settings. Future experiments may cover basketball, tennis and combat sports, and the platform could serve referees, sports academies and behavioral science students.</p></section>`);
     out.append(vs);
 
     /* team + hours */
-    const hrs = card({ eyebrow: 'Time', title: '3 hours a week for 5 weeks',
-      sub: 'My Common App entry: 3.0 hours per week, 5.0 weeks per year. Each tile is one week: 3 × 5 = 15 hours (computed).',
-      body: `<div class="vz-fl-weeks vz-tp-weeks">${Array.from({ length: 5 }, (_, i) => `<i style="--d:${i * 90}ms"><em>wk ${i + 1}<br>3 h</em></i>`).join('')}</div>` });
-    out.append(hrs); seen(hrs, () => hrs.classList.add('go'));
     return out;
   };
 
@@ -805,69 +618,15 @@
      PROJECTS · filter chips
      ====================================================================== */
   M['projects.html'] = function () {
-    projectFilter($('#notebook'));
     const key = new URLSearchParams(location.search).get('project'); if (!key) return;
-    const intro = $('.studio-intro');
-    if (PROJECT_VIZ[key]) { const v = $('.studio-viewer'); if (v) v.after(PROJECT_VIZ[key]()); }
-    if (intro && LIVE_NOTES[key]) {
-      const hrefs = LIVE_NOTES[key].map(x => x[1].replace(/\/$/, ''));
-      const dup = $$('a', $('.studio-intro')).some(a => hrefs.includes(a.href.replace(/\/$/, '')));
-      const bar = linkBar(LIVE_NOTES[key]); if (!dup) intro.after(bar);
-    }
-    if (PHOTOS[key]) {
-      const viewer = $('.studio-viewer'); if (!viewer) return;
-      const fig = h(`<section class="vz vz-rv vz-photo"><div class="vz-eyebrow">From the project</div>
-        <div class="${PHOTOS[key].length > 1 ? 'row' : ''}">${PHOTOS[key].map(p => `<figure><img src="${p[0]}" alt="${p[1]}" loading="lazy"><figcaption>${p[2]}</figcaption></figure>`).join('')}</div></section>`);
-      viewer.after(fig);
-    }
-  };
-
-  function projectFilter(grid) {
-    if (!grid) return;
-    const cards = $$('.notebook-card', grid); if (!cards.length) return;
-    const text = c => ($('.notebook-label small', c) || c).textContent;
-    const sets = [
-      ['All', () => true],
-      ['Research', c => /research|finance|quantitative|economics/i.test(text(c))],
-      ['Technology & AI', c => /\bAI\b|technology|product|language|digital/i.test(text(c))],
-      ['Community & culture', c => /community|cultural|education|leader|peer|relationship|heritage|history|collection/i.test(text(c))],
-      ['Concepts', c => /concept/i.test(text(c))]
-    ];
-    const bar = h(`<div class="vz-filter" role="group" aria-label="Filter projects">${sets.map((s, i) => `<button type="button" aria-pressed="${i === 0}" data-i="${i}">${s[0].replace('&', '&amp;')}<small>${cards.filter(s[1]).length}</small></button>`).join('')}</div>`);
-    grid.before(bar);
-    bar.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
-      $$('button', bar).forEach(o => o.setAttribute('aria-pressed', String(o === b)));
-      const f = sets[+b.dataset.i][1];
-      cards.forEach(c => { const ok = f(c); c.classList.toggle('vz-hide', !ok); if (ok) { c.classList.remove('vz-pop'); void c.offsetWidth; c.classList.add('vz-pop'); } });
-    });
-  }
-
-  /* ======================================================================
-     PROJECT LINKS (contact.html) · icons on the link cards
-     ====================================================================== */
-  M['contact.html'] = function () {
-    const box = $('.folio-resources'); if (!box) return;
-    const tpl = $('a', box);
-    const add = (label, text, url) => { if (!tpl || $$('a', box).some(a => a.href.replace(/\/$/, '') === url.replace(/\/$/, ''))) return; const c = tpl.cloneNode(true); const ico = $('.vz-ico', c); if (ico) ico.remove(); c.href = url; c.target = '_blank'; c.rel = 'noopener'; $('small', c).textContent = label; $('strong', c).textContent = text + ' ↗'; box.append(c); };
-    add('Aramızda', 'Open the relationship-support platform', 'https://aramizda-ten.vercel.app/');
-    add('PortfolioLab AI', 'Watch the TV presentation', 'https://youtu.be/Vgywex-TbBs?si=k0npIQ1Tm7GsR5uB');
-    const map = [[/unimatch/i, 'check', '#5f86e0'], [/analysis tool/i, 'net', '#4f9a82'], [/source code/i, 'code', '#7b8aa6'], [/financial-risk|research code/i, 'chart', '#8a74d6'], [/juhuri/i, 'wave', '#e0745f'], [/library|newspaper/i, 'news', '#d9a441'], [/aram/i, 'user', '#8a74d6'], [/tv presentation/i, 'wave', '#e0745f']];
-    $$('a', box).forEach(a => {
-      if ($('.vz-ico', a)) return;
-      const hit = map.find(m => m[0].test(a.textContent)); if (!hit) return;
-      a.prepend(h(`<span class="vz-ico" style="color:${hit[2]}">${ICON[hit[1]]}</span>`));
-    });
+    const v = $('.studio-viewer'); if (!v) return;
+    if (PHOTOS[key]) v.after(h(`<section class="block"><div class="strip strip-n${PHOTOS[key].length}">${PHOTOS[key].map(p => `<figure class="photo"><img src="${p[0]}" alt="${p[1]}" loading="lazy"><figcaption>${p[2]}</figcaption></figure>`).join('')}</div></section>`));
+    if (PROJECT_VIZ[key]) v.after(PROJECT_VIZ[key]());
   };
 
   /* ======================================================================
-     RESEARCH pages: real results from the paper, no unrelated photos
+     RESEARCH pages: results from the paper
      ====================================================================== */
-  function cleanResearchPhotos() {
-    $$('.image-first-wall').forEach(e => e.remove());
-    $$('.case-banner').forEach(e => e.remove());
-    $$('.page-content .gallery > div').forEach(d => { if ($('img', d)) d.remove(); });
-  }
   function researchStats() {
     return stats([
       { text: '14.6–15.3%', sm: 1, label: 'lower quantile loss at 95% VaR' },
@@ -878,78 +637,48 @@
     ]);
   }
   M['regime.html'] = function () {
-    const R = V.research; cleanResearchPhotos();
-    const nav = $('.page-content .folio-contents');
-    const top = h('<div class="vz-after"></div>'); top.append(R.hindsightHero(), researchStats());
-    if (nav) nav.after(top); else $('.page-content').prepend(top);
-    const hs = $$('.page-content h2');
+    const R = V.research, body = $('.page-content'), hs = $$('.page-content h2');
+    body.prepend(R.hindsightHero(), researchStats());
     if (hs[1]) hs[1].before(V.regimeSim());
     if (hs[2]) hs[2].before(R.modelCards());
     const stack = h('<div class="vz-after"></div>');
     stack.append(R.calibration(), R.basel(), R.mechanism(), R.crisisCalm(), R.robustness());
-    const gal = $('.gallery', prose());
-    if (gal) gal.before(stack); else prose().appendChild(stack);
+    prose().appendChild(stack);
   };
   M['research.html'] = function () {
-    const R = V.research; cleanResearchPhotos();
-    const nav = $('.page-content .folio-contents');
-    const top = h('<div class="vz-after"></div>'); top.append(R.hindsightHero(), researchStats());
-    if (nav) nav.after(top); else $('.page-content').prepend(top);
-    const hs = $$('.page-content h2'), by = re => hs.find(x => re.test(x.textContent));
-    const stack = h('<div class="vz-after"></div>'); stack.append(R.calibration(), R.mechanism(), R.robustness());
-    const diff = by(/different stocks/i);
-    const gal = $('.gallery', prose());
-    if (gal) gal.before(stack); else if (diff) diff.closest('section, .prose, div').before(stack);
-    const mr = by(/what the reported results/i); if (mr) mr.before(R.modelCards());
-    const tw = by(/three ways/i); if (tw) tw.before(V.regimeSim());
-    // PortfolioLab section keeps its own visuals (added by the portfolio module's helpers)
-    const ev = by(/early evidence/i);
-    if (ev) { const co = ev.parentNode.querySelector('.callout'); const n = V.evidenceBars(); co ? co.before(n) : ev.after(n); }
-    if (diff) diff.before(V.exposureMap());
+    const a = $('#slot-hindsight'), b = $('#slot-exposure');
+    if (a) a.append(V.research.hindsightHero());
+    if (b) b.append(V.exposureMap());
   };
 
   /* ---------- run ---------- */
-  function reveal() {
-    const els = $$('.vz-rv:not(.in)');
-    if (reduce || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 });
-    els.forEach(e => io.observe(e));
-  }
   const plOrig = M['portfolio-lab.html'];
   M['portfolio-lab.html'] = function () {
     if (plOrig) plOrig();
-    afterBanner(linkBar(LIVE['portfolio-lab.html']));
     const pair = $('.vz-pair'); if (pair) pair.after(videoCard());
   };
-  /* ---------- site-wide polish (subtle) ---------- */
-  function polish() {
-    // thin reading-progress line
-    const bar = h('<div class="vz-progress" aria-hidden="true"><i></i></div>'); document.body.appendChild(bar);
-    const fill = bar.firstElementChild; let tick = false;
-    const upd = () => { tick = false; const d = document.documentElement, max = d.scrollHeight - innerHeight; fill.style.transform = `scaleX(${max > 0 ? clamp(scrollY / max, 0, 1) : 0})`; top.classList.toggle('on', scrollY > 700); };
-    addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
-    // back-to-top
-    const top = h('<button type="button" class="vz-top" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>');
-    top.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })); document.body.appendChild(top); upd();
-    // project cards fade in as the grid scrolls into view
-    $$('.notebook-grid .notebook-card').forEach((c, i) => { c.classList.add('vz-card-in'); c.style.setProperty('--i', i % 6); });
-    // next / previous project on a project page
-    try {
-      const key = new URLSearchParams(location.search).get('project');
-      if (key && typeof fieldNotes !== 'undefined') {
-        const i = fieldNotes.findIndex(n => n[0] === key);
-        if (i > -1) {
-          const nx = fieldNotes[(i + 1) % fieldNotes.length], pv = fieldNotes[(i - 1 + fieldNotes.length) % fieldNotes.length];
-          const nav = h(`<nav class="vz-pn" aria-label="More projects"><a href="projects.html?project=${pv[0]}"><small>← Previous</small><strong>${pv[1]}</strong></a><a class="r" href="projects.html?project=${nx[0]}"><small>Next →</small><strong>${nx[1]}</strong></a></nav>`);
-          const back = $('.text-link, .folio-exercise'); const host = $('.page-content') || document.body; host.appendChild(nav);
-        }
-      }
-    } catch (e) { /* optional */ }
+  /* long case studies get a list of their sections beside the text */
+  function contents() {
+    const body = $('.page-content.case'); if (!body || $('.two-col', body)) return;
+    const hs = $$('h2, .vz-title', body).filter(x => !x.closest('aside'));
+    if (hs.length < 4) return;
+    const used = new Set();
+    const nav = h('<nav class="contents" aria-label="On this page"><strong>On this page</strong></nav>');
+    hs.forEach(x => {
+      let s = x.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'part';
+      while (used.has(s)) s += '-2';
+      used.add(s);
+      const target = x.matches('h2') ? x : x.closest('.vz') || x; if (!target.id) target.id = s;
+      nav.append(h(`<a class="${x.matches('h2') ? '' : 'sub'}" href="#${target.id}">${x.textContent}</a>`));
+    });
+    body.classList.add('has-contents'); body.prepend(nav);
+    if ('IntersectionObserver' in window) {
+      const as = $$('a', nav);
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) as.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id)); }), { rootMargin: '-15% 0px -75% 0px' });
+      as.forEach(a => { const n = document.getElementById(a.hash.slice(1)); if (n) io.observe(n); });
+    }
   }
 
-  polish();
-  fixImagery();
   window.__vzRun();
-  reveal();
-  setTimeout(() => $$('.vz-rv').forEach(e => e.classList.add('in')), 6000); // safety net
+  contents();
 })();

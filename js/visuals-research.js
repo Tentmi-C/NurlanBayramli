@@ -9,13 +9,13 @@
   const { $, $$, h, seen, card, setRange, reduce } = V;
 
   const IDX = ['S&P 500', 'FTSE 100', 'Nikkei 225', 'DAX'];
-  const COL = { A: '#4f9a82', B: '#d9a441', C: '#e0745f', HS: '#9aa5bd', G: '#5f86e0', L95: '#5f86e0', L99: '#8a74d6' };
+  const COL = { A: '#1e7671', B: '#d9981f', C: '#a62639', HS: '#8d97b5', G: '#3b55a5', L95: '#3b55a5', L99: '#7a4b48' };
   const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
 
   /* ---------- generic grouped column chart (HTML + CSS, animates on update) ---------- */
   function groupChart({ groups, series, min = 0, max = 100, ticks, unit = '%', height = 300, valFmt }) {
     const pos = v => ((v - min) / (max - min)) * 100;
-    const root = h(`<div class="vz-cc" style="--ch:${height}px">
+    const root = h(`<div class="vz-cc${series.length > 3 ? ' many' : ''}" style="--ch:${height}px">
       <div class="vz-cc-axis">${ticks.map(t => `<span style="bottom:${pos(t)}%">${t}${unit}</span>`).join('')}</div>
       <div class="vz-cc-plot">${ticks.map(t => `<i class="vz-cc-grid ${t === 0 ? 'zero' : ''}" style="bottom:${pos(t)}%"></i>`).join('')}
         <div class="vz-cc-groups">${groups.map(g => `<div class="vz-cc-g"><div class="vz-cc-bars">${series.map((s, si) => `
@@ -40,7 +40,7 @@
     const legend = h(`<div class="vz-cc-legend">${series.map(s => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join('')}</div>`);
     return { root, set, legend };
   }
-  const animateIn = el => seen(el, () => requestAnimationFrame(() => el.classList.add('in')), .2);
+  const animateIn = el => el.classList.add('in');
 
   /* ======================================================================
      1 · The hindsight premium (hero chart, replaces the photo)
@@ -86,7 +86,7 @@
       { n: 'Version A', t: 'Honest rolling HMM', d: 'Refit every 21 days on a rolling 1,000-day window. Regimes are filtered using returns only up to yesterday.', fit: [1, 0, 0], reg: [1, 1, 0], c: COL.A, tag: ['is-green', 'Real-time'] },
       { n: 'Version B', t: 'Future-trained HMM', d: 'Parameters estimated once on the full 1990–2025 sample, but regimes still filtered sequentially.', fit: [1, 1, 1], reg: [1, 1, 0], c: COL.B, tag: ['is-amber', 'Parameters leak'] },
       { n: 'Version C', t: 'Retrospective HMM', d: 'Full-sample parameters and smoothed probabilities: later returns help label earlier regimes.', fit: [1, 1, 1], reg: [1, 1, 1], c: COL.C, tag: ['is-warm', 'Leaks everywhere'] },
-      { n: 'Version C-mild', t: 'Smoothed, projected a day', d: 'Smoothed probability for t − 1 is projected forward. Less direct, but still conditions on the full sample.', fit: [1, 1, 1], reg: [1, 1, 1], c: '#c9617a', tag: ['is-warm', 'Still leaks'] }
+      { n: 'Version C-mild', t: 'Smoothed, projected a day', d: 'Smoothed probability for t − 1 is projected forward. Less direct, but still conditions on the full sample.', fit: [1, 1, 1], reg: [1, 1, 1], c: '#c25b66', tag: ['is-warm', 'Still leaks'] }
     ];
     const rib = (a, c) => `<div class="vz-ribbon" style="--c:${c}">${['Past', 'Today', 'Future'].map((l, i) => `<span class="${a[i] ? 'on' : ''}">${l}</span>`).join('')}</div>`;
     return card({
@@ -128,8 +128,7 @@
       const target = metric === 'breach' ? level === 95 ? 5 : 1 : null;
       const fmt = v => metric === 'breach' ? v.toFixed(2) + '%' : v.toFixed(4);
       box.innerHTML = `<div class="vz-hbrows">${T1.map((r, ri) => `<div class="vz-hbrow"><span class="n">${r[0]}</span><div class="vz-track"><div class="vz-fill" style="--c:${r[1]};--w:${(r[col] / max * 100).toFixed(1)}%"></div>${target ? `<div class="vz-mark" style="left:${target / max * 100}%">${ri === 0 ? `<span>${target}% target</span>` : ''}</div>` : ''}</div><b>${fmt(r[col])}</b></div>`).join('')}</div>`;
-      requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('in')));
-      box.classList.remove('in'); void box.offsetWidth; requestAnimationFrame(() => box.classList.add('in'));
+      box.classList.add('in');
       if (metric === 'breach' && level === 99) { verdict.classList.add('alert'); verdict.innerHTML = 'Honest A breaches on <b>1.95%</b> of days, nearly twice the 1% target, and is rejected by Kupiec (p &lt; 0.001). Version C hits <b>1.00%</b> (p = 0.981), so it <em>looks</em> perfectly calibrated, yet it still fails Christoffersen’s independence test (p = 0.008): its breaches cluster in 2008, 2020 and 2022.'; }
       else if (metric === 'breach') { verdict.classList.remove('alert'); verdict.innerHTML = 'At 95%, breach rates run from <b>4.49%</b> (Version C) to <b>6.78%</b> (GARCH-t) against a 5% target. Hindsight pulls Version C below the target line.'; }
       else if (level === 95) { verdict.classList.remove('alert'); verdict.innerHTML = 'Lower is better. Hindsight cuts the HMM’s loss from <b>0.1379</b> to <b>0.1168</b>, the 15.3% premium. The honest HMM is beaten by GARCH(1,1)-t (0.1256) but beats historical simulation (0.1459).'; }
@@ -175,9 +174,9 @@
       sub: 'The 20 trading days after a regime switch are only about a fifth of the sample, yet they generate more than half of the hindsight premium.',
       body: `<div class="vz-split">
           <div><div class="vz-split-l"><b>Share of forecast days</b><em>S&amp;P 500 · 22.4% (range 21–24% across indices)</em></div>
-            <div class="vz-track tall"><div class="vz-fill" style="--c:#e0745f;--w:22.4%"></div></div></div>
+            <div class="vz-track tall"><div class="vz-fill" style="--c:#a62639;--w:22.4%"></div></div></div>
           <div><div class="vz-split-l"><b>Share of the hindsight premium</b><em>S&amp;P 500 · 58.2% (range 51–69% across indices)</em></div>
-            <div class="vz-track tall"><div class="vz-fill" style="--c:#e0745f;--w:58.2%"></div></div></div></div>
+            <div class="vz-track tall"><div class="vz-fill" style="--c:#a62639;--w:58.2%"></div></div></div></div>
         <div class="vz-score" style="margin-top:1.2rem">
           <div><b>25–39%</b><span>Local premium near switches</span></div><div><b>7–22%</b><span>Local premium elsewhere</span></div>
           <div><b>1–3 days</b><span>Median detection delay</span></div><div><b>5.8–13.7</b><span>Mean delay in days (long right tail)</span></div></div>
@@ -185,14 +184,14 @@
           <div class="controls" style="display:flex;flex-wrap:wrap;gap:.7rem 1.2rem;align-items:center;margin-bottom:.6rem">
             <div class="vz-range" style="flex:1;min-width:220px"><label>Detection delay <output>3 days</output></label><input type="range" min="0" max="15" value="3" aria-label="Detection delay in days"></div>
             <div class="vz-seg"><button type="button" data-d="2">Median (≈2)</button><button type="button" data-d="8">S&amp;P 500 mean (≈8)</button></div></div>
-          <div class="vz-cc-legend" style="justify-content:flex-start;margin-bottom:.3rem"><span><i style="background:#e0745f"></i>Retrospective (smoothed): knows at once</span><span><i style="background:#4f9a82"></i>Honest (filtered): catches up later</span></div><svg viewBox="0 0 560 190" role="img" aria-label="Schematic of a regime onset: the smoothed probability jumps immediately, the filtered probability catches up after a delay">
+          <div class="vz-cc-legend" style="justify-content:flex-start;margin-bottom:.3rem"><span><i style="background:#a62639"></i>Retrospective (smoothed): knows at once</span><span><i style="background:#1e7671"></i>Honest (filtered): catches up later</span></div><svg viewBox="0 0 560 190" role="img" aria-label="Schematic of a regime onset: the smoothed probability jumps immediately, the filtered probability catches up after a delay">
             <rect class="win" x="0" y="20" width="0" height="130" fill="#f7d9d2" opacity=".5"/>
-            <line x1="40" x2="540" y1="150" y2="150" stroke="#cfd7ea"/><line x1="40" x2="540" y1="85" y2="85" stroke="#e1e6f0" stroke-dasharray="4 5"/>
-            <text x="34" y="89" text-anchor="end" font-size="10" fill="#8a93a6" class="mono">0.5</text>
-            <path class="gap" d="" fill="#e0745f" opacity=".28"/>
-            <path class="ret" d="" fill="none" stroke="#e0745f" stroke-width="3"/><path class="hon" d="" fill="none" stroke="#4f9a82" stroke-width="3"/>
-            <line class="sw" x1="0" x2="0" y1="20" y2="150" stroke="#171a22" stroke-dasharray="3 4"/>
-            <text class="swl mono" y="168" font-size="10" text-anchor="middle" fill="#171a22">SWITCH</text>
+            <line x1="40" x2="540" y1="150" y2="150" stroke="#d5dae6"/><line x1="40" x2="540" y1="85" y2="85" stroke="#e1e6f0" stroke-dasharray="4 5"/>
+            <text x="34" y="89" text-anchor="end" font-size="10" fill="#535c7c" class="mono">0.5</text>
+            <path class="gap" d="" fill="#a62639" opacity=".28"/>
+            <path class="ret" d="" fill="none" stroke="#a62639" stroke-width="3"/><path class="hon" d="" fill="none" stroke="#1e7671" stroke-width="3"/>
+            <line class="sw" x1="0" x2="0" y1="20" y2="150" stroke="#17214b" stroke-dasharray="3 4"/>
+            <text class="swl mono" y="168" font-size="10" text-anchor="middle" fill="#17214b">SWITCH</text>
             
           </svg>
           <p class="vz-note">Schematic, not data. The pink band is the 20 trading days after the switch. The red area is the stretch where the honest model still treats a storm as calm, so its VaR is too low and breaches cluster.</p></div>`

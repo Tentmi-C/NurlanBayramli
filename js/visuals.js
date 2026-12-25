@@ -13,33 +13,20 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   let uid = 0; const id = p => `${p}${++uid}`;
 
-  /* Run a callback once the node scrolls into view */
-  function seen(node, fn, threshold = 0.25) {
-    if (reduce || !('IntersectionObserver' in window)) { fn(); return; }
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.disconnect(); fn(); } }), { threshold });
-    io.observe(node);
-  }
-  /* Animated number: <b data-to="15" data-suf="%" data-dec="0"> */
+  /* Charts draw their real values straight away; nothing waits for scrolling */
+  function seen(node, fn) { fn(); }
   function countUp(node) {
     const to = parseFloat(node.dataset.to), dec = +(node.dataset.dec || 0);
-    const pre = node.dataset.pre || '', suf = node.dataset.suf || '';
-    const fmt = v => pre + (dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US')) + suf;
-    if (reduce) { node.textContent = fmt(to); return; }
-    const t0 = performance.now(), dur = 1300;
-    (function tick(t) {
-      const p = clamp((t - t0) / dur, 0, 1), e = 1 - Math.pow(1 - p, 3);
-      node.textContent = fmt(to * e);
-      if (p < 1) requestAnimationFrame(tick);
-    })(t0);
+    node.textContent = (node.dataset.pre || '') + (dec ? to.toFixed(dec) : Math.round(to).toLocaleString('en-US')) + (node.dataset.suf || '');
   }
   function stats(items) {
-    const el = h(`<div class="vz-stats vz-rv">${items.map(s => `
+    const el = h(`<div class="vz-stats vz-rv in">${items.map(s => `
       <div class="vz-stat ${s.cls || ''}"><b class="${s.sm ? 'sm' : ''}" ${s.to !== undefined ? `data-to="${s.to}" data-dec="${s.dec || 0}" data-pre="${s.pre || ''}" data-suf="${s.suf || ''}"` : ''}>${s.text || '0'}</b><span>${s.label}</span></div>`).join('')}</div>`);
     seen(el, () => { el.classList.add('in'); $$('b[data-to]', el).forEach(countUp); });
     return el;
   }
   function card({ eyebrow, title, sub, cls = '' , body = '' }) {
-    return h(`<section class="vz vz-rv ${cls}">
+    return h(`<section class="vz vz-rv in ${cls}">
       <div class="vz-head"><div><div class="vz-eyebrow">${eyebrow || ''}</div><div class="vz-title" role="heading" aria-level="3">${title}</div>${sub ? `<p class="vz-sub">${sub}</p>` : ''}</div></div>${body}</section>`);
   }
   function setRange(input) { input.style.setProperty('--p', ((input.value - input.min) / (input.max - input.min) * 100) + '%'); }
@@ -64,24 +51,6 @@
   /* ======================================================================
      RESEARCH  ·  Look-ahead bias
      ====================================================================== */
-  modules['regime.html'] = function () {
-    afterBanner(stats([
-      { to: 15, suf: '%', label: 'lower reported error · 95% VaR', cls: '' },
-      { text: '20–27%', label: 'lower reported error · 99% VaR', cls: 's-violet' },
-      { to: 4, label: 'equity indices tested', cls: 's-green' },
-      { text: '1990–2025', label: 'daily price coverage', cls: 's-amber' },
-      { to: 25, label: 'automatic tests in the repo', cls: 's-warm' }
-    ]));
-    // Simulator sits before "Model design"
-    beforeHeading(1, regimeSim());
-    // Information ribbons + result bars sit before "Reported findings"
-    beforeHeading(2, modelCards());
-    const bars = findingBars();
-    const hs = $$('h2', prose()); // after the 3rd section's text, before the gallery
-    const gal = $('.gallery', prose());
-    if (gal) gal.before(bars); else prose().appendChild(bars);
-  };
-
   function regimeSim() {
     const N = 260, CALM = 0.7, TURB = 2.1, SEED = 6;
     const R = rng(SEED);
@@ -103,7 +72,7 @@
     const bands = (() => { let out = '', s = null; reg.forEach((g, i) => { if (g && s === null) s = i; if ((!g || i === N - 1) && s !== null) { out += `<rect x="${x(s)}" y="${pad.t}" width="${x(i) - x(s)}" height="${H - pad.t - pad.b}" fill="#f7d9d2" opacity=".55"/>`; s = null; } }); return out; })();
     const line = arr => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
     const retPath = ret.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
-    const grid = [-6, -3, 0, 3, 6].map(v => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e7e9ee" ${v === 0 ? '' : 'stroke-dasharray="3 5"'}/><text x="${pad.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#8a93a6" class="mono">${v}%</text>`).join('');
+    const grid = [-6, -3, 0, 3, 6].map(v => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#d5dae6" ${v === 0 ? '' : 'stroke-dasharray="3 5"'}/><text x="${pad.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#535c7c" class="mono">${v}%</text>`).join('');
     const cid = id('c');
     const node = card({
       eyebrow: 'Interactive · illustrative simulation',
@@ -123,19 +92,19 @@
         <defs><clipPath id="${cid}"><rect class="clip" x="${pad.l}" y="0" width="${W}" height="${H}"/></clipPath>
         <pattern id="${cid}h" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#f4f6fb"/><line x1="0" y1="0" x2="0" y2="8" stroke="#dfe4ef" stroke-width="3"/></pattern></defs>
         ${grid}${bands}
-        <path d="${retPath}" fill="none" stroke="#9aa5bd" stroke-width="1.2"/>
+        <path d="${retPath}" fill="none" stroke="#8d97b5" stroke-width="1.2"/>
         <g clip-path="url(#${cid})">
-          <path class="var-h" d="${line(honest)}" fill="none" stroke="#5f86e0" stroke-width="2.4" stroke-linejoin="round"/>
-          <path class="var-i" d="${line(informed)}" fill="none" stroke="#4f9a82" stroke-width="2.4" stroke-linejoin="round" style="display:none"/>
+          <path class="var-h" d="${line(honest)}" fill="none" stroke="#3b55a5" stroke-width="2.4" stroke-linejoin="round"/>
+          <path class="var-i" d="${line(informed)}" fill="none" stroke="#1e7671" stroke-width="2.4" stroke-linejoin="round" style="display:none"/>
         </g>
         <rect class="hide" x="${x(130)}" y="${pad.t}" width="${W - pad.r - x(130)}" height="${H - pad.t - pad.b}" fill="url(#${cid}h)" opacity=".92"/>
-        <line class="cursor" x1="${x(130)}" x2="${x(130)}" y1="${pad.t}" y2="${H - pad.b}" stroke="#171a22" stroke-width="1.5"/>
-        <text class="cursor-lbl mono" x="${x(130)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#171a22">TODAY</text>
-        <text class="hide-lbl mono" x="${(x(130) + W - pad.r) / 2}" y="${H / 2}" text-anchor="middle" font-size="11" fill="#7c8599">FUTURE · hidden from the honest model</text>
-        <g class="dots-h">${bH.map(i => `<circle data-i="${i}" cx="${x(i)}" cy="${y(ret[i])}" r="4.2" fill="#e0745f" stroke="#fff" stroke-width="1.5"/>`).join('')}</g>
-        <g class="dots-i" style="display:none">${bI.map(i => `<circle data-i="${i}" cx="${x(i)}" cy="${y(ret[i])}" r="4.2" fill="#e0745f" stroke="#fff" stroke-width="1.5"/>`).join('')}</g>
+        <line class="cursor" x1="${x(130)}" x2="${x(130)}" y1="${pad.t}" y2="${H - pad.b}" stroke="#17214b" stroke-width="1.5"/>
+        <text class="cursor-lbl mono" x="${x(130)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#17214b">TODAY</text>
+        <text class="hide-lbl mono" x="${(x(130) + W - pad.r) / 2}" y="${H / 2}" text-anchor="middle" font-size="11" fill="#535c7c">FUTURE · hidden from the honest model</text>
+        <g class="dots-h">${bH.map(i => `<circle data-i="${i}" cx="${x(i)}" cy="${y(ret[i])}" r="4.2" fill="#a62639" stroke="#fff" stroke-width="1.5"/>`).join('')}</g>
+        <g class="dots-i" style="display:none">${bI.map(i => `<circle data-i="${i}" cx="${x(i)}" cy="${y(ret[i])}" r="4.2" fill="#a62639" stroke="#fff" stroke-width="1.5"/>`).join('')}</g>
       </svg>
-      <div class="legend"><span><i style="background:#9aa5bd;height:2px"></i>Daily return</span><span><i style="background:#f7d9d2"></i>Turbulent regime</span><span><i class="lg" style="background:#5f86e0;height:3px"></i><em class="lgt" style="font-style:normal">95% VaR line (honest)</em></span><span><i style="background:#e0745f;border-radius:50%;width:10px;height:10px"></i>VaR breached</span></div>
+      <div class="legend"><span><i style="background:#8d97b5;height:2px"></i>Daily return</span><span><i style="background:#f7d9d2"></i>Turbulent regime</span><span><i class="lg" style="background:#3b55a5;height:3px"></i><em class="lgt" style="font-style:normal">95% VaR line (honest)</em></span><span><i style="background:#a62639;border-radius:50%;width:10px;height:10px"></i>VaR breached</span></div>
       <div class="vz-score">
         <div class="sc-h on"><b>0</b><span>Honest · breaches so far</span></div>
         <div class="sc-i"><b>${bI.length}</b><span>Future-informed · breaches (full run)</span></div>
@@ -152,7 +121,7 @@
       const informed = mode === 'informed';
       vh.style.display = informed ? 'none' : ''; vi.style.display = informed ? '' : 'none';
       dh.style.display = informed ? 'none' : ''; di.style.display = informed ? '' : 'none';
-      lg.style.background = informed ? '#4f9a82' : '#5f86e0'; lgt.textContent = informed ? '95% VaR line (future-informed)' : '95% VaR line (honest)';
+      lg.style.background = informed ? '#1e7671' : '#3b55a5'; lgt.textContent = informed ? '95% VaR line (future-informed)' : '95% VaR line (honest)';
       range.disabled = informed; range.style.opacity = informed ? .35 : 1;
       cur.style.display = hide.style.display = hideLbl.style.display = curLbl.style.display = informed ? 'none' : '';
       const cx = x(t);
@@ -186,9 +155,9 @@
 
   function modelCards() {
     const rows = [
-      { name: 'Honest HMM', note: 'Fits its parameters and spots regimes using only data available at the time.', fit: [1, 0, 0], reg: [1, 1, 0], c: '#4f9a82', tag: ['is-green', 'No future information'] },
-      { name: 'Future-trained HMM', note: 'Parameters are estimated using future data, but regimes are still detected as they unfold.', fit: [1, 1, 1], reg: [1, 1, 0], c: '#d9a441', tag: ['is-amber', 'Leaks into the fit'] },
-      { name: 'Retrospective HMM', note: 'Also uses future data to label which regime was active — the most flattering backtest.', fit: [1, 1, 1], reg: [1, 1, 1], c: '#e0745f', tag: ['is-warm', 'Leaks everywhere'] }
+      { name: 'Honest HMM', note: 'Fits its parameters and spots regimes using only data available at the time.', fit: [1, 0, 0], reg: [1, 1, 0], c: '#1e7671', tag: ['is-green', 'No future information'] },
+      { name: 'Future-trained HMM', note: 'Parameters are estimated using future data, but regimes are still detected as they unfold.', fit: [1, 1, 1], reg: [1, 1, 0], c: '#d9981f', tag: ['is-amber', 'Leaks into the fit'] },
+      { name: 'Retrospective HMM', note: 'Also uses future data to label which regime was active — the most flattering backtest.', fit: [1, 1, 1], reg: [1, 1, 1], c: '#a62639', tag: ['is-warm', 'Leaks everywhere'] }
     ];
     const ribbon = (a, c) => `<div class="vz-ribbon" style="--c:${c}">${['Past', 'Today', 'Future'].map((l, i) => `<span class="${a[i] ? 'on' : ''}">${l}</span>`).join('')}</div>`;
     const node = card({
@@ -213,8 +182,8 @@
       title: 'How much better did the future-informed models look?',
       sub: 'Reduction in reported forecast error, compared with the honest approach. The honest HMM, by contrast, did not outperform GARCH-t.',
       body: `<div class="vz-bars">
-        <div class="vz-bar"><div class="vz-bar-top"><b>95% Value-at-Risk</b><em>≈ 15% lower error</em></div><div class="vz-track"><div class="vz-fill" data-w="15" style="--c:#5f86e0"></div></div></div>
-        <div class="vz-bar"><div class="vz-bar-top"><b>99% Value-at-Risk</b><em>20–27% lower error</em></div><div class="vz-track"><div class="vz-fill" data-w="20" style="--c:#8a74d6"></div><div class="vz-fill" data-w="27" style="--c:#8a74d6;opacity:.35"></div></div></div>
+        <div class="vz-bar"><div class="vz-bar-top"><b>95% Value-at-Risk</b><em>≈ 15% lower error</em></div><div class="vz-track"><div class="vz-fill" data-w="15" style="--c:#3b55a5"></div></div></div>
+        <div class="vz-bar"><div class="vz-bar-top"><b>99% Value-at-Risk</b><em>20–27% lower error</em></div><div class="vz-track"><div class="vz-fill" data-w="20" style="--c:#7a4b48"></div><div class="vz-fill" data-w="27" style="--c:#7a4b48;opacity:.35"></div></div></div>
       </div>
       <p class="vz-note">Bar length = reported reduction (scale 0–30%). The lighter segment shows the top of the 20–27% range. Takeaway: <b>part of the apparent skill is information leakage</b>, mostly from knowing which regime was active.</p>`
     });
@@ -259,11 +228,11 @@
       sub: 'Tap sectors to build a portfolio. The right-hand column shows four of the economic forces PortfolioLab maps — and which ones several of your sectors lean on at once.',
       cls: 'vz-map',
       body: `
-      <svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Sectors and economic forces">
+      <div class="vz-scroll" tabindex="-1"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Sectors and economic forces">
         ${edges}
-        ${sectors.map(([n], i) => `<g class="node" data-s="${i}" role="button" tabindex="0" aria-pressed="false"><rect x="${sx}" y="${sy(i)}" width="${sw}" height="40" rx="12"/><text x="${sx + sw / 2}" y="${sy(i) + 25}" text-anchor="middle" font-size="14" font-weight="600" fill="#171a22">${n}</text></g>`).join('')}
-        ${forces.map((n, i) => `<g class="force" data-f="${i}"><circle class="halo" cx="${fx + 22}" cy="${fy(i) + 14}" r="30"/><circle class="core" cx="${fx + 22}" cy="${fy(i) + 14}" r="15"/><text x="${fx + 48}" y="${fy(i) + 19}" font-size="14" font-weight="600" fill="#171a22">${n}</text></g>`).join('')}
-      </svg>
+        ${sectors.map(([n], i) => `<g class="node" data-s="${i}" role="button" tabindex="0" aria-pressed="false"><rect x="${sx}" y="${sy(i)}" width="${sw}" height="40" rx="0"/><text x="${sx + sw / 2}" y="${sy(i) + 25}" text-anchor="middle" font-size="14" font-weight="600" fill="#17214b">${n}</text></g>`).join('')}
+        ${forces.map((n, i) => `<g class="force" data-f="${i}"><circle class="halo" cx="${fx + 22}" cy="${fy(i) + 14}" r="30"/><circle class="core" cx="${fx + 22}" cy="${fy(i) + 14}" r="15"/><text x="${fx + 48}" y="${fy(i) + 19}" font-size="14" font-weight="600" fill="#17214b">${n}</text></g>`).join('')}
+      </svg></div>
       <div class="vz-verdict" aria-live="polite">Pick two or more sectors to see which forces they share.</div>
       <div class="vz-tags"><button class="vz-btn" type="button" data-all>Try a “diversified” mix</button><button class="vz-btn" type="button" data-clear>Clear</button></div>
       <p class="vz-note"><b>Illustrative mapping</b> to explain the idea — not PortfolioLab’s actual scores. The real analysis scores 503 companies across 11 forces.</p>`
@@ -295,11 +264,11 @@
       sub: 'The project set its own threshold in advance. Here is how the reported results compare.',
       body: `<div class="vz-bars">
         <div class="vz-bar"><div class="vz-bar-top"><b>Share of stock-return differences explained</b><em>scores 15.5% · sectors 13.2%</em></div>
-          <div class="vz-track"><div class="vz-fill" data-w="15.5" style="--c:#4f9a82"></div></div>
+          <div class="vz-track"><div class="vz-fill" data-w="15.5" style="--c:#1e7671"></div></div>
           <div class="vz-track" style="margin-top:.45rem"><div class="vz-fill" data-w="13.2" style="--c:#b9c6e6"></div></div>
-          <div class="legend" style="display:flex;gap:1rem;font:500 .62rem/1 var(--vz-mono);letter-spacing:.06em;text-transform:uppercase;color:#6b7280"><span>● Economic-force scores</span><span style="color:#8aa0cf">● Sector classification</span></div></div>
+          <div class="legend" style="display:flex;gap:1rem;font:500 .62rem/1 var(--vz-mono);letter-spacing:.06em;text-transform:uppercase;color:#535c7c"><span>● Economic-force scores</span><span style="color:#8a9bc9">● Sector classification</span></div></div>
         <div class="vz-bar"><div class="vz-bar-top"><b>Days the scores beat sector classification</b><em>55% vs 60% threshold</em></div>
-          <div class="vz-track" style="margin-top:1.1rem"><div class="vz-fill" data-w="55" style="--c:#d9a441"></div><div class="vz-mark" style="left:60%"><span>Target 60%</span></div></div></div>
+          <div class="vz-track" style="margin-top:1.1rem"><div class="vz-fill" data-w="55" style="--c:#d9981f"></div><div class="vz-mark" style="left:60%"><span>Target 60%</span></div></div></div>
       </div>
       <p class="vz-note">Bars on a 0–100% scale for the second chart, 0–20% for the first. Human-scoring comparisons and a randomized study of investor decisions are still <b>future validation work</b>.</p>`
     });
