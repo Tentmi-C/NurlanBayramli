@@ -144,7 +144,7 @@ const COVERS = {
 const PHOTOS = {
   regime: [['economics-olympiad.jpg', 'Nurlan holding a certificate between two CESD representatives', 'Nurlan, co-author of the study, at the 2025 CESD Economics Competition', '50% 32%']],
   harvest: [['conference.jpg', 'Nurlan standing in front of a conference banner', 'Nurlan, who led farmer outreach. The photo is from a regional conference.', '60% 58%']],
-  'portfolio-lab': [['portfoliolab-tv-presentation.jpg', 'Nurlan presenting on a television set', 'Presenting PortfolioLab AI on Mədəniyyət TV', '35% 30%'], ['portfoliolab-tv-wide.jpg', 'Nurlan presenting to three panelists in a television studio', 'In the Mədəniyyət TV studio']],
+  'portfolio-lab': [['portfoliolab-tv-presentation.jpg', 'Nurlan presenting on a television set', 'Presenting PortfolioLab AI on Mədəniyyət TV', '35% 30%'], ['portfoliolab-tv-wide.jpg', 'Nurlan presenting to three panelists in a television studio', 'In the Mədəniyyət TV studio', '4% 50%']],
   'tie-myself': [['tie-myself-team-new.jpg', 'The team presenting the project beside a projected slide', 'Presenting the project', '60% 60%'], ['kelaghayi.jpg', 'Three team members in front of an Azerbaijani carpet', 'With teammates, in front of an Azerbaijani carpet']],
   unimatch: [['unimatch-showcase.jpg', 'Nurlan beside the UniMatch banner', 'At the UniMatch stand', '50% 22%'], ['unimatch-market-sizing.jpg', 'Nurlan presenting a market-sizing slide', 'Presenting the market-sizing slide']],
   library: [['national-library-visit.jpg', 'Two students and a library representative holding books about the Azerbaijan National Library', 'At the Azerbaijan National Library, with copies of the library’s book', '50% 62%'], ['national-library-office.jpg', 'Two students standing with a library representative in an office', 'At the National Library']],
@@ -204,8 +204,27 @@ function carpet() {
       if (id === 'date') return `<span class="knot knot-date" title="Woven in 2026">${Weave.svg('date', 'madder')}</span>`;
       const p = byId(id); return `<a class="knot" href="${p.url}" data-id="${id}" aria-label="${p.name}">${Weave.svg(id, p.dye)}</a>`;
     }).join('')}</div></div>
-    <p class="readout" id="readout"><strong>Every motif is a project.</strong> <span>Point at one to see what it is, or tap it to read more.</span></p></section>`;
+    <div class="stage-slot"><div class="stage" id="stage">${stageRest()}</div></div></section>`;
 }
+/* The panel under the runner: real photos first, then the project's artwork.
+   It uses small copies in assets/images/stage/ and falls back to the full photo if one is missing. */
+const ART = {
+  regime: () => `<div class="stage-chart"><p>How much better hindsight looks</p>${premiumChart(99)}</div>`,
+  harvest: () => stageImg('assets/images/harvest-cover.svg'),
+  library: () => stageImg('assets/images/covers/library.webp'), sat: () => stageImg('assets/images/covers/sat.webp'),
+  mathroutes: () => stageImg('assets/images/covers/math-pattern.webp'), 'history-club': () => stageImg('assets/images/covers/history-club.webp')
+};
+const stageImg = (src, focus = '50% 50%', full = '') => `<img src="${src}" alt="" style="object-position:${focus}"${full ? ` onerror="this.onerror=null;this.src='${full}'"` : ''}>`;
+const stagePhoto = p => p[0].includes('/') ? stageImg(p[0], p[3]) : stageImg('assets/images/stage/' + p[0].replace(/\.\w+$/, '.webp'), p[3] || '50% 35%', img(p[0]));
+const stageMotif = p => `<div class="stage-motif">${Weave.svg(p.id, p.dye)}</div>`;
+function stageTiles(p) {
+  const tiles = (PHOTOS[p.id] || []).slice(0, 2).map(stagePhoto);
+  if (ART[p.id]) tiles.push(ART[p.id]()); else if (COVERS[p.id]) tiles.push(stageImg('assets/images/' + COVERS[p.id][0]), stageMotif(p));
+  return tiles;
+}
+const stageBody = (text, tiles) => `<div class="stage-text">${text}</div><div class="stage-tiles">${tiles.map((x, i) => `<div class="stage-tile" style="--i:${i}">${x}</div>`).join('')}</div>`;
+const stageFor = p => stageBody(`<p class="stage-name"><a href="${p.url}">${p.name}</a></p><p>${p.line}</p><p class="stage-role">${p.concept ? p.stage : p.role}</p>`, stageTiles(p));
+const stageRest = () => stageBody('<p class="stage-name">Every motif is a project.</p><p>Slide across the carpet to see the people and the work behind each one.</p>', [PHOTOS['portfolio-lab'][0], PHOTOS['tie-myself'][1], PHOTOS.library[0]].map(stagePhoto));
 const PREMIUM = { 95: [['S&P 500', 15.3], ['FTSE 100', 14.6], ['Nikkei 225', 15.0], ['DAX', 14.7]], 99: [['S&P 500', 20.5], ['FTSE 100', 23.4], ['Nikkei 225', 24.2], ['DAX', 27.1]] };
 function premiumChart(level) {
   return PREMIUM[level].map(([name, v]) => `<div class="pc-row"><span class="pc-name">${name}</span><span class="pc-bar" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--f:${Math.max(0, Math.min(1, v - i))}"></i>`).join('')}</span><span class="pc-val">${v.toFixed(1)}%</span></div>`).join('');
@@ -441,16 +460,31 @@ function setMeta(title, desc) {
   button.addEventListener('click', () => toggle(!menu.classList.contains('open')));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { toggle(false); button.focus(); } });
 
-  // the runner: name the motif under the pointer
-  const out = $('#readout');
-  if (out) {
-    const rest = out.innerHTML;
-    const show = id => { const p = byId(id); out.innerHTML = `<strong>${p.name}</strong> <span>${p.line}</span>`; };
-    $$('.knot[data-id]').forEach(k => {
-      k.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') show(k.dataset.id); });
-      k.addEventListener('focus', () => show(k.dataset.id));
+  // the runner: slide over a motif, and the panel below shows its photos and artwork
+  const stage = $('#stage');
+  if (stage) {
+    const field = $('.carpet-field'), knots = $$('.knot[data-id]'), slot = $('.stage-slot'); let now = '', before = '', touch = false;
+    // when the panel would be below the edge of the screen, it opens above the carpet instead
+    const place = () => !touch && innerWidth > 900 && innerHeight - slot.getBoundingClientRect().top < 230 && field.getBoundingClientRect().top > 330;
+    const show = id => {
+      if (!id || id === now) return; now = id; const p = byId(id);
+      stage.className = 'stage on-' + p.dye + (place() ? ' float' : ''); stage.innerHTML = stageFor(p);
+      knots.forEach(k => k.classList.toggle('sel', k.dataset.id === id));
+    };
+    knots.forEach(k => {
+      k.addEventListener('pointerenter', e => { if (e.pointerType === 'touch') return; show(k.dataset.id); stage.classList.toggle('float', place()); });
+      k.addEventListener('focus', () => { if (!touch) show(k.dataset.id); });
+      // on a touch screen the first tap shows the project, the second opens it
+      k.addEventListener('click', e => { if (touch && before !== k.dataset.id) e.preventDefault(); });
     });
-    $('.carpet').addEventListener('pointerleave', () => { out.innerHTML = rest; });
+    field.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; if (!touch) return; before = now; const k = e.target.closest('.knot[data-id]'); if (k) show(k.dataset.id); });
+    field.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') return; const n = document.elementFromPoint(e.clientX, e.clientY), k = n && n.closest('.knot[data-id]'); if (k) show(k.dataset.id); });
+    $('.carpet').addEventListener('pointerleave', () => stage.classList.remove('float'));
+    knots.forEach(k => k.addEventListener('blur', () => stage.classList.remove('float')));
+    document.addEventListener('keydown', () => { touch = false; });
+    // fetch the pictures quietly, so they are there when the pointer arrives
+    const warm = () => PROJECTS.forEach(p => { const d = document.createElement('template'); d.innerHTML = stageTiles(p).join(''); d.content.querySelectorAll('img').forEach(i => { new Image().src = i.getAttribute('src'); }); });
+    window.addEventListener('load', () => ('requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 3000 }) : setTimeout(warm, 1200)));
   }
   // hindsight chart
   $$('.premium .switch button').forEach(b => b.addEventListener('click', () => {
