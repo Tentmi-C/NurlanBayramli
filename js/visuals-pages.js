@@ -57,11 +57,6 @@
     });
     return node;
   }
-  const PHOTOS = {
-    library: [['assets/images/national-library-visit.jpg', 'Two students and a library representative holding books about the Azerbaijan National Library', 'At the Azerbaijan National Library, with copies of the library’s book.']],
-    juhuri: [['assets/images/juhuri-1.jpg', 'Nurlan standing in front of an event banner', 'From the Juhuri AI project.']],
-    sat: [['assets/images/sat-teaching-1.jpg', 'Two students talking beside a wall sign reading “Think Big”', 'From the SAT grammar project.'], ['assets/images/sat-teaching-2.jpg', 'Students gathered in a school hall, several raising their hands, with a presentation on a screen', 'From the SAT grammar project.']]
-  };
 
   /* ======================================================================
      FROM HARVEST TO PROFIT
@@ -620,7 +615,6 @@
   M['projects.html'] = function () {
     const key = new URLSearchParams(location.search).get('project'); if (!key) return;
     const v = $('.studio-viewer'); if (!v) return;
-    if (PHOTOS[key]) v.after(h(`<section class="block"><div class="strip strip-n${PHOTOS[key].length}">${PHOTOS[key].map(p => `<figure class="photo"><img src="${p[0]}" alt="${p[1]}" loading="lazy"><figcaption>${p[2]}</figcaption></figure>`).join('')}</div></section>`));
     if (PROJECT_VIZ[key]) v.after(PROJECT_VIZ[key]());
   };
 

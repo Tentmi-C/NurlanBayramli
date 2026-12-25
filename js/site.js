@@ -129,15 +129,34 @@ const QUESTIONS = {
   'twelfth-player': ['Can the same foul look different to a referee?', 'That is the question the study is built around. The scenarios change one factor at a time, so crowd pressure, loyalty and match context can be measured separately.'],
   'history-club': ['In 1918, should the new republic have put an army or recognition first?', 'One delegation asked who would supply an unrecognized state. The other asked what recognition could protect without an army. Each had to answer the other’s strongest objection.']
 };
+// illustrations, for the projects that have no photo yet
 const COVERS = {
-  library: ['covers/library.webp', 'Illustration of a stack of newspapers'], mathroutes: ['covers/session-3.webp', 'Looking closely at the shapes on a worksheet'],
   aramizda: ['covers/aramizda.webp', 'Illustration of two overlapping speech bubbles'], rehabilitation: ['covers/rehabilitation.webp', 'Illustration of a woman climbing steps to an open door'],
-  sat: ['covers/sat.webp', 'Illustration of a pen marking punctuation'], maaseh: ['covers/maaseh.webp', 'Illustration of an open illuminated book under a lamp'],
   'purchase-schedules': ['covers/purchase-schedules.webp', 'Illustration of a calendar and growing stacks of coins'], spark: ['covers/spark.webp', 'Illustration of four hands around a light bulb'],
   'regional-archive': ['covers/regional-archive.webp', 'Illustration of a card catalogue and a map'], 'historical-fitness': ['covers/historical-fitness.webp', 'Illustration of a marked route across hills'],
-  'early-finance': ['covers/early-finance.webp', 'Illustration of a share certificate and coins'], 'history-club': ['web/history-club-2.jpg', 'Students working together around a table'],
-  'twelfth-player': ['twelfth-player-cover.svg', 'A football pitch seen from above, ringed by a crowd'], juhuri: ['juhuri-2.jpg', 'Five students in front of an event banner']
+  'early-finance': ['covers/early-finance.webp', 'Illustration of a share certificate and coins'], maaseh: ['covers/maaseh.webp', 'Illustration of an open illuminated book under a lamp'],
+  'twelfth-player': ['twelfth-player-cover.svg', 'A football pitch seen from above, ringed by a crowd']
 };
+
+/* Real photos, first one first. It opens the project's page, stands in the project lists and
+   goes with answers in the question box. The rest follow lower on the page.
+   To add one: put the file in assets/images/web/, then [file, description, caption, focus]. */
+const PHOTOS = {
+  regime: [['economics-olympiad.jpg', 'Nurlan holding a certificate between two CESD representatives', 'Nurlan, co-author of the study, at the 2025 CESD Economics Competition', '50% 32%']],
+  harvest: [['conference.jpg', 'Nurlan standing in front of a conference banner', 'Nurlan, who led farmer outreach. The photo is from a regional conference.', '60% 58%']],
+  'portfolio-lab': [['portfoliolab-tv-presentation.jpg', 'Nurlan presenting on a television set', 'Presenting PortfolioLab AI on Mədəniyyət TV', '35% 30%'], ['portfoliolab-tv-wide.jpg', 'Nurlan presenting to three panelists in a television studio', 'In the Mədəniyyət TV studio']],
+  'tie-myself': [['tie-myself-team-new.jpg', 'The team presenting the project beside a projected slide', 'Presenting the project', '60% 60%'], ['kelaghayi.jpg', 'Three team members in front of an Azerbaijani carpet', 'With teammates, in front of an Azerbaijani carpet']],
+  unimatch: [['unimatch-showcase.jpg', 'Nurlan beside the UniMatch banner', 'At the UniMatch stand', '50% 22%'], ['unimatch-market-sizing.jpg', 'Nurlan presenting a market-sizing slide', 'Presenting the market-sizing slide']],
+  library: [['national-library-visit.jpg', 'Two students and a library representative holding books about the Azerbaijan National Library', 'At the Azerbaijan National Library, with copies of the library’s book', '50% 62%'], ['national-library-office.jpg', 'Two students standing with a library representative in an office', 'At the National Library']],
+  juhuri: [['juhuri-2.jpg', 'Five students in front of an event banner', 'From the Juhuri AI project', '50% 50%'], ['juhuri-1.jpg', 'Nurlan standing in front of an event banner', 'Nurlan, from the same day']],
+  sat: [['sat-teaching-2.jpg', 'Students in a school hall raising their hands while two presenters stand at the front', 'From the SAT grammar project', '60% 50%'], ['sat-teaching-1.jpg', 'Two students talking beside a row of yellow chairs', 'From the SAT grammar project']],
+  mathroutes: [['assets/images/covers/session-3.webp', 'Two mentors looking over a worksheet at a table', 'Looking closely at the shapes on a worksheet', '60% 25%']],
+  'history-club': [['history-of.jpg', 'A student at a whiteboard headed “History of”, with others around a laptop', 'Working through a problem together', '62% 40%'], ['history-club.jpg', 'Students leaning over a table during a group activity', 'A History Club activity']]
+};
+const photoUrl = p => p[0].includes('/') ? p[0] : img(p[0]);
+const shot = (id, i = 0) => { const p = PHOTOS[id][i]; return figure(p[0], p[1], p[2]); };
+// the project's photo with its motif sewn on the corner, or the motif alone when there is no photo
+const thumb = p => PHOTOS[p.id] ? `<span class="thumb"><img src="${photoUrl(PHOTOS[p.id][0])}" alt="" loading="lazy" style="object-position:${PHOTOS[p.id][0][3]}">${Weave.svg(p.id, p.dye)}</span>` : Weave.svg(p.id, p.dye);
 
 /* --------------------------------------------------------------------------
    Shared pieces
@@ -150,7 +169,7 @@ const facts = p => `<dl class="facts">
   <div><dt>Made</dt><dd>${p.made}</dd></div>
   <div><dt>${p.dates ? 'Dates' : 'Status'}</dt><dd>${p.dates || p.stage}</dd></div></dl>`;
 const ask = id => QUESTIONS[id] ? `<section class="ask folio-exercise"><h2>${QUESTIONS[id][0]}</h2><details><summary>Show an answer</summary><p>${QUESTIONS[id][1]}</p></details></section>` : '';
-const row = p => `<li><a class="row" href="${p.url}">${Weave.svg(p.id, p.dye)}<span class="row-text"><strong>${p.name}</strong><span>${p.line}</span></span><span class="row-meta">${p.concept ? '' : `<span>${p.role}</span>`}<span>${p.stage}</span></span></a></li>`;
+const row = p => `<li><a class="row" href="${p.url}">${thumb(p)}<span class="row-text"><strong>${p.name}</strong><span>${p.line}</span></span><span class="row-meta">${p.concept ? '' : `<span>${p.role}</span>`}<span>${p.stage}</span></span></a></li>`;
 const rows = list => `<ul class="rows">${list.map(row).join('')}</ul>`;
 function moreProjects(p) {
   const i = PROJECTS.indexOf(p), n = PROJECTS.length;
@@ -209,10 +228,10 @@ function home() {
         <div class="switch" role="group" aria-label="Confidence level"><button type="button" data-level="95" aria-pressed="false">95% VaR</button><button type="button" data-level="99" aria-pressed="true">99% VaR</button></div>
         <div id="premium-chart">${premiumChart(99)}</div><p class="premium-note">Each stitch is one percentage point of lower quantile loss. None of it would exist in real time.</p></div></article>
     <div class="features">
-      ${feature('harvest', `<span class="media-weave dye-teal">${Weave.svg('harvest', 'teal')}</span>`, 'From Harvest to Profit', 'The highest price is not always the best offer. Transport, late payment and spoilage can eat the difference. Our toolkit began with five households and grew to about 30 farmers, and won first place at the Agrarian Innovation Center’s Qusar bootcamp.', 'wide')}
-      ${feature('portfolio-lab', `<img src="${img('portfoliolab-tv-presentation.jpg')}" alt="" loading="lazy">`, 'PortfolioLab AI', 'Stocks from ten sectors can still sink together. PortfolioLab maps 503 companies to the economic forces they share. I presented it on Mədəniyyət TV.', 'narrow')}
+      ${feature('portfolio-lab', `<img src="${img('portfoliolab-tv-presentation.jpg')}" alt="" loading="lazy">`, 'PortfolioLab AI', 'Stocks from ten sectors can still sink together. PortfolioLab maps 503 companies to the economic forces they share. I presented it on Mədəniyyət TV.', 'wide')}
       ${feature('tie-myself', `<img src="${img('kelaghayi.jpg')}" alt="" loading="lazy">`, 'I Tie Myself', 'Tying a silk kəlağayı takes two steady hands. We made a prototype that fastens easily and leaves the silk uncut, for women going through cancer treatment.', 'narrow')}
-      ${feature('unimatch', `<img src="${img('unimatch-market-sizing.jpg')}" alt="" loading="lazy">`, 'UniMatch', 'Two reviewers can read the same application differently. UniMatch organizes essays, grades and activities into one record, and leaves the decision to people. University admissions staff have tested it.', 'wide')}
+      ${feature('unimatch', `<img src="${img('unimatch-market-sizing.jpg')}" alt="" loading="lazy">`, 'UniMatch', 'Two reviewers can read the same application differently. UniMatch organizes essays, grades and activities into one record, and leaves the decision to people. University admissions staff have tested it.', 'narrow')}
+      ${feature('harvest', `<span class="media-weave dye-teal">${Weave.svg('harvest', 'teal')}</span>`, 'From Harvest to Profit', 'The highest price is not always the best offer. Transport, late payment and spoilage can eat the difference. Our toolkit began with five households and grew to about 30 farmers, and won first place at the Agrarian Innovation Center’s Qusar bootcamp.', 'wide')}
     </div>
     <p class="after"><a class="link" href="projects.html">See all ${PROJECTS.length} projects</a></p></section>
   <section class="band"><div class="wrap band-grid"><h2>Work you can count</h2><ul class="counts">
@@ -280,7 +299,7 @@ const PAGES = {
     <section class="block"><h2>More research</h2>${rows(['rehabilitation', 'twelfth-player', 'early-finance'].map(byId))}</section></div>` },
 
   'projects.html': { title: 'Projects', dye: 'teal', motif: 'harvest', lead: `${PROJECTS.length} projects, grouped by what they are for. Each page says what I did and where the project stands.`, body: () => `
-    <div class="wrap">${['Research', 'Tools people can use', 'Culture and language', 'Teaching and leadership', 'Concepts'].map((g, i) => `<section class="block group ${i ? '' : 'first'}" id="${g.toLowerCase().replace(/\s+/g, '-')}"><div><h2>${g}</h2>${g === 'Concepts' ? '<p class="muted">Ideas I am still working out. Nothing here is a finished product.</p>' : ''}</div>${rows(PROJECTS.filter(p => p.group === g))}</section>`).join('')}</div>` },
+    <div class="wrap">${['Research', 'Tools people can use', 'Culture and language', 'Teaching and leadership', 'Concepts'].map((g, i) => `<section class="block group ${i ? '' : 'first'}" id="${g.toLowerCase().replace(/\s+/g, '-')}"><div><h2>${g}</h2>${g === 'Concepts' ? '<p class="muted">Ideas I am still working out. Nothing here is a finished product.</p>' : ''}</div>${rows(PROJECTS.filter(p => p.group === g).sort((a, b) => !!PHOTOS[b.id] - !!PHOTOS[a.id]))}</section>`).join('')}</div>` },
 
   'experience.html': { title: 'Experience', dye: 'walnut', motif: 'rehabilitation', lead: 'Four internships in one year, and what else I was doing at the time.', body: () => `
     <div class="wrap"><section class="block first"><h2 class="sr">Timeline</h2>${weekChart([...JOBS, STUDY, { name: 'From Harvest to Profit', when: 'September 2025 to August 2026', from: '2025-09-12', to: '2026-08-15', dye: 'teal' }].sort((a, b) => a.from < b.from ? -1 : 1), '2025-09-01', '2026-10-31')}</section>
@@ -334,7 +353,7 @@ const PAGES = {
     <h2>Four versions of one model</h2><p>We compared an honest Hidden Markov Model that uses only past information; a version whose parameters are trained on the full sample; and two retrospective versions that also use later data to identify regimes. The benchmarks are historical simulation and GARCH-t.</p><p>The data covers daily prices for the S&amp;P 500, FTSE 100, Nikkei 225 and DAX. The code repository holds data from 1990 to 2025, and forecasts are evaluated from 2005 to 2025.</p>
     <h2>What we found</h2><p>Models that could see the future reduced measured forecast error by about 15% at 95% VaR and by 20 to 27% at 99% VaR. Most of that came from knowing which regime was active. The honest model did not beat GARCH-t.</p><p>So the result is a warning about method. Hindsight can make a model look strong while its real-time edge is small. The code includes 25 automated tests, and one of them checks that the honest model never touches future data.</p></div>` },
   'portfolio-lab.html': { project: 'portfolio-lab', title: 'Different stocks, same risks?', lead: 'PortfolioLab AI looks beneath sector labels for the economic forces that a portfolio really depends on.', body: () => `
-    <div class="prose"><h2>Why sectors can mislead</h2><p>A portfolio can hold companies from several sectors and still depend on the same few forces: interest rates, oil prices, Chinese demand or investment in AI. PortfolioLab maps those forces next to the usual sector labels.</p><p>We analyzed all 503 companies in the S&amp;P 500, with prices up to 26 October 2026. AI drafts an exposure score from each company’s annual report. We then compare the scores with market signals, simulated portfolios, and events such as earnings.</p>
+    <div class="prose"><h2>Why sectors can mislead</h2><p>A portfolio can hold companies from several sectors and still depend on the same few forces: interest rates, oil prices, Chinese demand or investment in AI. PortfolioLab maps those forces next to the usual sector labels.</p><p>We analyzed all 503 companies in the S&amp;P 500, with prices up to 26 October 2026. AI drafts an exposure score from each company’s annual report. We then compare the scores with market signals, simulated portfolios, and events such as earnings.</p>${shot('portfolio-lab', 1)}
     <h2>Early evidence, with limits</h2><p>Across 2,000 random ten-stock portfolios, the number of sectors and the number of underlying forces had a correlation of -0.03. The scores had a median rank correlation of 0.28 with market signals, across 11 measurable forces.</p><p>The scores explained 15.5% of differences in stock returns, against 13.2% for sector labels. They did better on 55% of days, short of the 60% threshold we had set in advance. Comparing the scores with human scoring, and a randomized study of investor decisions, are still to come.</p>
     <p class="note">PortfolioLab is a research tool. It is not an investment strategy and it does not promise returns.</p></div>` },
   'harvest.html': { project: 'harvest', title: 'From Harvest to Profit', lead: 'The buyer with the highest price is not always the one who pays the most.', body: () => `
@@ -343,11 +362,11 @@ const PAGES = {
   'tie-myself.html': { project: 'tie-myself', title: 'I Tie Myself', lead: 'Changing how a kəlağayı fastens, without changing what it means.', body: () => `
     <div class="two-col"><div class="prose"><h2>A knot that takes two steady hands</h2><p>The kəlağayı is Azerbaijan’s traditional silk headscarf. For women living with fatigue, limited movement or sensitive skin during cancer treatment, tying one can be hard. We are developing a discreet fastening that lets them put it on independently.</p><p>I led outreach, connecting the team with artisans, specialists and institutions. Their advice was firm: do not cut the silk, and do not spoil its drape. That led us to a smooth fastening that leaves the fabric whole.</p>
     <h2>Where it stands</h2><p>We have a physical prototype and specialist feedback. The Baku City Main Department of Culture has recognized the work in correspondence. Next come voluntary, consent-based tests of comfort, stability, washing and appearance.</p><p>The art of the kəlağayı has been on UNESCO’s Intangible Cultural Heritage list since 2014. That listing is for the tradition, not for our project.</p><p class="note">I Tie Myself is not a medical device and makes no clinical claims.</p></div>
-    <aside>${figure('tie-myself-team-new.jpg', 'The team presenting the project beside a projected slide', 'Presenting the project')}${figure('kelaghayi.jpg', 'Three team members in front of an Azerbaijani carpet', 'With teammates, in front of an Azerbaijani carpet')}</aside></div>` },
+    <aside>${shot('tie-myself', 1)}</aside></div>` },
   'unimatch.html': { project: 'unimatch', title: 'UniMatch', lead: 'Helps admissions teams see the evidence in an application clearly, and leaves the decision to them.', body: () => `
     <div class="two-col"><div class="prose"><h2>Make the evidence easier to review</h2><p>An application is a pile of different things: grades, essays, activities, supporting documents. UniMatch uses AI to organize them into one consistent, transparent record that a reviewer can check.</p><p>I started the project and led its design, coordinated the team, and worked on the evaluation workflow. University admissions staff have tested it.</p><p class="note">AI should assist admissions reviewers. It should not replace their judgment.</p>
     <h2>Where it stands</h2><p>UniMatch is a working demo that we are still developing. The longer aim is review that is more structured, more transparent, and more efficient.</p></div>
-    <aside>${figure('unimatch-market-sizing.jpg', 'Nurlan presenting a market-sizing slide', 'Presenting the market-sizing slide')}${figure('unimatch-showcase.jpg', 'Nurlan beside the UniMatch banner', 'At the UniMatch stand')}</aside></div>` }
+    <aside>${shot('unimatch', 1)}</aside></div>` }
 };
 function cvPart(title, items) {
   return `<section class="cv-part"><h3>${title}</h3><ul>${items.map(([d, t, s]) => `<li><span>${d}</span><div><strong>${t}</strong>${s ? `<p>${s}</p>` : ''}</div></li>`).join('')}</ul></section>`;
@@ -357,11 +376,12 @@ function cvPart(title, items) {
    Small project pages (projects.html?project=…)
    -------------------------------------------------------------------------- */
 function studio(p) {
-  const c = COVERS[p.id], f = PANELS[p.id];
+  const c = COVERS[p.id], f = PANELS[p.id], real = PHOTOS[p.id] || [];
+  const lead = real[1] ? shot(p.id, 1) : c && !real.length ? `<figure class="photo"><img src="assets/images/${c[0]}" alt="${c[1]}"></figure>` : '';
   const gallery = p.id === 'mathroutes' ? `<section class="block"><h2>Inside a session</h2><div class="strip strip-4">${[[1, 'Working through activity sheets'], [2, 'Introducing a worksheet'], [4, 'A group activity in the courtyard'], [5, 'Continuing outdoors']].map(([n, t]) => figure(`assets/images/covers/session-${n}.webp`, t, t)).join('')}</div></section>` : '';
   return `<div class="wrap project-studio">${facts(p)}
-    <section class="studio-intro two block first"><figure class="photo"><img src="assets/images/${c ? c[0] : 'covers/spark.webp'}" alt="${c ? c[1] : ''}"></figure><div class="prose"><h2>What it is</h2><p>${p.story}</p>${links(p.id)}</div></section>
-    ${gallery}
+    <section class="studio-intro ${lead ? 'two ' : ''}block first">${lead}<div class="prose"><h2>What it is</h2><p>${p.story}</p>${links(p.id)}</div></section>
+    ${gallery}${real[2] ? `<section class="block"><div class="strip strip-n1">${shot(p.id, 2)}</div></section>` : ''}
     ${f ? `<section class="studio-viewer"><div class="switch studio-switch" role="group" aria-label="Explore the project">${f.map(([l], i) => `<button type="button" data-frame="${i}" aria-pressed="${i === 0}">${l}</button>`).join('')}</div>${f.map(([, a, b], i) => `<div class="studio-frame" data-panel="${i}" ${i ? 'hidden' : ''}><strong dir="auto">${a}</strong><p>${b}</p></div>`).join('')}</section>` : '<div class="studio-viewer" hidden></div>'}
     ${ask(p.id)}${moreProjects(p)}</div>`;
 }
@@ -379,8 +399,9 @@ if (pageFile === 'projects.html' && !query && location.hash) {              // b
   if (OLD[h]) location.replace(OLD[h]); else if (p) location.replace(p.url);
 }
 
-function pageHead(title, lead, dye, motif, back) {
-  return `<section class="page-head ground-${dye}"><div class="wrap head-grid"><div>${back ? `<p class="back"><a href="${back[0]}">${back[1]}</a></p>` : ''}<h1>${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</div>${Weave.svg(motif, dye, 'motif head-motif')}</div></section>`;
+function pageHead(title, lead, dye, motif, back, photo) {
+  const side = photo ? `<figure class="head-photo"><span><img src="${photoUrl(photo)}" alt="${photo[1]}" style="object-position:${photo[3]}">${Weave.svg(motif, dye)}</span><figcaption>${photo[2]}</figcaption></figure>` : Weave.svg(motif, dye, 'motif head-motif');
+  return `<section class="page-head ground-${dye}"><div class="wrap head-grid${photo ? ' with-photo' : ''}"><div>${back ? `<p class="back"><a href="${back[0]}">${back[1]}</a></p>` : ''}<h1>${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</div>${side}</div></section>`;
 }
 function setMeta(title, desc) {
   document.title = title + ' | Nurlan Bayramli';
@@ -393,7 +414,7 @@ function setMeta(title, desc) {
   if (activeProject) {
     const p = activeProject; setMeta(p.name, p.line);
     document.body.classList.add('has-ground', 'on-' + p.dye);
-    main.innerHTML = pageHead(p.name, p.line, p.dye, p.id, ['projects.html', 'All projects']) + `<div class="page-content">${studio(p)}</div>`;
+    main.innerHTML = pageHead(p.name, p.line, p.dye, p.id, ['projects.html', 'All projects'], (PHOTOS[p.id] || [])[0]) + `<div class="page-content">${studio(p)}</div>`;
     return;
   }
   if (!page) { main.innerHTML = home(); return; }
@@ -401,7 +422,7 @@ function setMeta(title, desc) {
   document.body.classList.add('has-ground', 'on-' + dye);
   if (p) {
     const back = p.group === 'Research' ? ['research.html', 'Research'] : ['projects.html', 'All projects'];
-    main.innerHTML = pageHead(page.title, page.lead, dye, p.id, back) + `<div class="wrap">${facts(p)}${links(p.id)}</div><div class="wrap page-content case">${page.body()}</div><div class="wrap">${moreProjects(p)}</div>`;
+    main.innerHTML = pageHead(page.title, page.lead, dye, p.id, back, (PHOTOS[p.id] || [])[0]) + `<div class="wrap">${facts(p)}${links(p.id)}</div><div class="wrap page-content case">${page.body()}</div><div class="wrap">${moreProjects(p)}</div>`;
   } else main.innerHTML = pageHead(page.title, page.lead, dye, page.motif) + `<div class="page-content">${page.body()}</div>`;
 })();
 
