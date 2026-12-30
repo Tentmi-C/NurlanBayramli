@@ -243,6 +243,9 @@ a.knot:focus-visible{outline:none}
 .ledger li:last-child{border-bottom:1px solid var(--line)}
 .ledger time{color:var(--soft);font-size:1rem}
 .ledger p{margin:.3rem 0 0;max-width:62ch}.ledger .role{font-weight:500}
+.doc,.ledger .doc{margin:.75rem 0 0;line-height:1.45}.doc a{font-weight:500}.doc span{display:block;font-size:.95rem;color:var(--soft)}
+.prose>.doc{margin-top:1.4rem}.prose>.doc+.doc{margin-top:.75rem}
+.docs{margin-top:var(--gap);scroll-margin-top:2rem}
 
 /* ---------- project pages ---------- */
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem clamp(1.4rem,3vw,2.6rem);margin:clamp(2rem,4vw,3.4rem) 0 0}

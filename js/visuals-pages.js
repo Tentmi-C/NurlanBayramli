@@ -263,9 +263,10 @@
       <div class="vz-toggle-row">
         <button type="button" class="vz-btn" data-toggle>What if AI decided alone?</button>
         <span class="vz-tag is-blue">Tested with university admissions staff</span>
+        <span class="vz-tag is-green">Used in 2026 admissions at two universities</span>
         <span class="vz-tag is-amber">Product in development</span>
       </div>
-      <p class="vz-note">Workflow diagram, not a product screenshot. UniMatch is described as a developing product, not an established commercially deployed platform.</p>`
+      <p class="vz-note">Workflow diagram, not a product screenshot. UniMatch is still in development and is not a commercial product.</p>`
     });
     const human = $('.vz-human', node), hp = $('.hp', node), btn = $('[data-toggle]', node);
     let ai = false;
