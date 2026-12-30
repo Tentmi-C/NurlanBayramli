@@ -29,7 +29,7 @@ const LINKS = {
 const PROJECTS = [
   { id: 'regime', dye: 'indigo', url: 'regime.html', group: 'Research', name: 'Does Look-Ahead Bias Fake Good Risk Forecasts?', short: 'Look-ahead bias',
     line: 'How much better a risk model looks when it can secretly see the future.', role: 'Independent researcher and co-author', stage: 'Manuscript submitted for review',
-    part: 'I contributed to the data analysis and to writing the manuscript.', withWho: 'A Stanford graduate student and other youth researchers', made: 'Paper, open code and 25 automated tests' },
+    part: 'I contributed to the data analysis and to writing the manuscript.', withWho: 'Rauf Novruzlu, Aydan Nuriyeva, Narmin Alizada and Murad Ismayilov', made: 'Paper, open code and 25 automated tests' },
   { id: 'portfolio-lab', dye: 'madder', url: 'portfolio-lab.html', group: 'Research', name: 'PortfolioLab AI', short: 'PortfolioLab AI',
     line: 'A research tool that finds the risks stocks share beneath their sector labels.', role: 'Co-creator', stage: 'Working tool, validation continuing',
     part: 'I collected financial data, checked whether the method gave usable results, and proposed a change to it that the team adopted.', withWho: 'The PortfolioLab team', made: 'Web tool covering 503 companies, open code, a TV presentation' },
@@ -159,10 +159,11 @@ const shot = (id, i = 0) => { const p = PHOTOS[id][i]; return figure(p[0], p[1],
 const thumb = p => PHOTOS[p.id] ? `<span class="thumb"><img src="${photoUrl(PHOTOS[p.id][0])}" alt="" loading="lazy" style="object-position:${PHOTOS[p.id][0][3]}">${Weave.svg(p.id, p.dye)}</span>` : Weave.svg(p.id, p.dye);
 
 /* --------------------------------------------------------------------------
-   Supporting documents, in assets/documents/.
+   Supporting documents, in assets/documents/. `js/viewer.js` opens them on the page.
    [file, what it is, who wrote it, date, what it says]
    -------------------------------------------------------------------------- */
 const DOCS = {
+  regime: ['regime-detection-var-paper.pdf', 'Does Look-Ahead Bias Fake Good Risk Forecasts? Measuring the Hindsight Premium in Regime-Switching Value-at-Risk', 'Rauf Novruzlu, Aydan Nuriyeva, Narmin Alizada, Nurlan Bayramli and Murad Ismayilov', '13 pages', 'The full paper, with its authors in the order it lists them. We did the research independently. Murad Ismayilov is listed at Stanford University, which describes student status and not sponsorship by the university.'],
   abb: ['abb-internship-letter.pdf', 'Internship confirmation and recommendation letter', 'ABB Airport Branch', '5 November 2026'],
   aztech: ['aztech-internship-certificate.pdf', 'Internship certificate', 'Aztech', '12 November 2026'],
   bse: ['baku-stock-exchange-internship-letter.pdf', 'Internship confirmation and recommendation letter', 'Baku Stock Exchange', '7 October 2026'],
@@ -184,18 +185,19 @@ const DOCS = {
   aliyev: ['recommendation-khatai-aliyev.pdf', 'Recommendation letter', 'Khatai Aliyev', '2026']
 };
 // documents listed on a project's own page. Only list one here if it is about that project.
-const PROJECT_DOCS = { harvest: ['harvest'], 'tie-myself': ['tie'], unimatch: ['beu', 'nsu'], library: ['library'], sat: ['english'] };
+const PROJECT_DOCS = { regime: ['regime'], harvest: ['harvest'], 'tie-myself': ['tie'], unimatch: ['beu', 'nsu'], library: ['library'], sat: ['english'] };
 
 /* --------------------------------------------------------------------------
    Shared pieces
    -------------------------------------------------------------------------- */
-const links = id => (LINKS[id] || PROJECT_DOCS[id] || []).length ? `<p class="link-row">${(LINKS[id] || []).map(([l, u], i) => ext(u, l, i ? 'link' : 'button')).join('')}${PROJECT_DOCS[id] ? `<a class="link" href="#documents">Supporting document${PROJECT_DOCS[id].length > 1 ? 's' : ''}</a>` : ''}</p>` : '';
+const paperLink = cls => ext('assets/documents/' + DOCS.regime[0], 'Read the paper', cls);
+const links = id => (LINKS[id] || PROJECT_DOCS[id] || []).length ? `<p class="link-row">${(LINKS[id] || []).map(([l, u], i) => ext(u, l, i ? 'link' : 'button')).join('')}${id === 'regime' ? paperLink('link') : PROJECT_DOCS[id] ? `<a class="link" href="#documents">Supporting document${PROJECT_DOCS[id].length > 1 ? 's' : ''}</a>` : ''}</p>` : '';
 const docKind = f => /\.pdf$/.test(f) ? 'PDF' : 'photo';
 const docLink = k => ext('assets/documents/' + DOCS[k][0], DOCS[k][1]);
 // one line under an entry in a list
 const docLines = (...keys) => keys.map(k => `<p class="doc">${docLink(k)}<span>${DOCS[k][2]}, ${DOCS[k][3]} (${docKind(DOCS[k][0])})</span></p>`).join('');
 // the list on a project page
-const docList = id => PROJECT_DOCS[id] ? `<section class="docs two" id="documents"><h2>Supporting document${PROJECT_DOCS[id].length > 1 ? 's' : ''}</h2><ul class="ledger">${PROJECT_DOCS[id].map(k => `<li><time>${DOCS[k][3]}</time><div><h3>${docLink(k)}</h3><p class="role">${DOCS[k][2]} (${docKind(DOCS[k][0])})</p><p>${DOCS[k][4]}</p></div></li>`).join('')}</ul></section>` : '';
+const docList = id => PROJECT_DOCS[id] ? `<section class="docs two" id="documents"><h2>${id === 'regime' ? 'The paper' : 'Supporting document' + (PROJECT_DOCS[id].length > 1 ? 's' : '')}</h2><ul class="ledger">${PROJECT_DOCS[id].map(k => `<li><time>${DOCS[k][3]}</time><div><h3>${docLink(k)}</h3><p class="role">${DOCS[k][2]} (${docKind(DOCS[k][0])})</p><p>${DOCS[k][4]}</p></div></li>`).join('')}</ul></section>` : '';
 const facts = p => `<dl class="facts">
   <div class="facts-main"><dt>My part</dt><dd>${p.part}</dd></div>
   <div><dt>Role</dt><dd>${p.role}</dd></div>
@@ -351,7 +353,7 @@ const PAGES = {
       <h3>Helping at events</h3><p>I volunteered at the Judo World Championships in Baku and the President Cup regatta, and for several years at a shelter.</p></div></section></div>` },
 
   'research.html': { title: 'Research', dye: 'indigo', motif: 'regime', lead: 'I’m interested in results that look better than they are, and in how you can tell.', body: () => `
-    <div class="wrap"><section class="block first" id="regime"><div class="two"><h2>Does look-ahead bias fake good risk forecasts?</h2><div class="prose"><p>Value-at-Risk estimates a loss that should be exceeded only rarely. We compared a Hidden Markov Model that uses only the past with versions that have seen the future, on the S&amp;P 500, FTSE 100, Nikkei 225 and DAX.</p><p>Hindsight cut the measured loss by about 15% at the 95% level and by 20 to 27% at the 99% level. Most of that came from knowing which market regime was active, which nobody knows on the day.</p><p class="link-row"><a class="button" href="regime.html">Read the full study</a>${ext(LINKS.regime[0][1], 'Research code', 'link')}</p></div></div><div id="slot-hindsight"></div></section>
+    <div class="wrap"><section class="block first" id="regime"><div class="two"><h2>Does look-ahead bias fake good risk forecasts?</h2><div class="prose"><p>Value-at-Risk estimates a loss that should be exceeded only rarely. We compared a Hidden Markov Model that uses only the past with versions that have seen the future, on the S&amp;P 500, FTSE 100, Nikkei 225 and DAX.</p><p>Hindsight cut the measured loss by about 15% at the 95% level and by 20 to 27% at the 99% level. Most of that came from knowing which market regime was active, which nobody knows on the day.</p><p class="link-row"><a class="button" href="regime.html">Read the full study</a>${paperLink('link')}${ext(LINKS.regime[0][1], 'Research code', 'link')}</p></div></div><div id="slot-hindsight"></div></section>
     <section class="block" id="portfoliolab"><div class="two"><h2>Different stocks, same risks?</h2><div class="prose"><p>PortfolioLab AI looks beneath sector labels for shared forces such as interest rates, oil prices, Chinese demand and AI investment. In 2,000 random ten-stock portfolios, the number of sectors told us almost nothing about the number of forces: the correlation was -0.03.</p><p class="link-row"><a class="button" href="portfolio-lab.html">Read about PortfolioLab</a>${ext(LINKS['portfolio-lab'][0][1], 'Open the tool', 'link')}</p></div></div><div id="slot-exposure"></div></section>
     <section class="block two"><h2>What I try to hold myself to</h2><div class="prose"><h3>Set the bar before looking</h3><p>PortfolioLab’s threshold was 60% of days. The scores reached 55%, so we say it fell short.</p><h3>Make cheating impossible</h3><p>The look-ahead code has 25 automated tests, including one that checks the honest model never touches future data.</p><h3>Report the boring winner</h3><p>Our honest regime model did not beat GARCH-t, a standard benchmark. That belongs in the paper too.</p></div></section>
     <section class="block two" id="urban-mobility"><h2>Traffic and air in Baku</h2><div class="prose"><p>On my own initiative, I studied traffic congestion in Baku and what it does to air quality, emissions and the time people spend traveling. I looked at how smart-city technologies could ease the pressure, and how green investment could pay for lasting improvements.</p><p>Azerbaijan Technical University recognized this research, together with my volunteering, in December 2026.</p>${docLines('aztuAward', 'aztuCertificate')}</div></section>
