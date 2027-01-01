@@ -173,6 +173,7 @@ const DOCS = {
   regatta: ['president-cup-regatta-letter.pdf', 'Volunteer confirmation letter', 'Azerbaijan Water Sports Federation', '11 November 2026'],
   aztuAward: ['aztu-letter-of-award.jpeg', 'Letter of Award', 'Azerbaijan Technical University', '28 December 2026'],
   aztuCertificate: ['aztu-certificate-of-appreciation.jpeg', 'Certificate of Appreciation', 'Azerbaijan Technical University', '28 December 2026'],
+  cesd: ['cesd-economics-competition-certificate.jpg', 'Certificate of Appreciation', 'Center for Economic and Social Development', '30 June 2025'],
   harvest: ['harvest-letter-of-appraisal.pdf', 'Letter of appraisal', 'Agrarian Innovation Center', '8 October 2026', 'Describes what Farid Azizov and I each did between September 2025 and August 2026, and records our joint first place at Qusar with an AZN 5,000 prize each.'],
   tie: ['i-tie-myself-support-letter.pdf', 'Letter of support', 'Baku City Main Department of Culture', '30 October 2026', 'Supports the project after our presentation on 29 October 2026, and describes the prototype and my part in it. The department intends to open discussions about its further development. Any funding or partnership would need a formal agreement.'],
   beu: ['unimatch-baku-engineering-university.pdf', 'Confirmation of implementation', 'Baku Engineering University', '12 November 2026', 'Confirms that UniMatch was used in summer 2026 to evaluate about 623 international applicants and admit 207 students from 38 countries.'],
@@ -187,6 +188,21 @@ const DOCS = {
 // documents listed on a project's own page. Only list one here if it is about that project.
 const PROJECT_DOCS = { regime: ['regime'], harvest: ['harvest'], 'tie-myself': ['tie'], unimatch: ['beu', 'nsu'], library: ['library'], sat: ['english'] };
 
+// everything on documents.html: [document, what it is about, where to read more]. Add new documents here too.
+const DOC_GROUPS = [
+  ['Research and projects', 'research-and-projects', [
+    ['regime', 'Look-ahead bias', 'regime.html'], ['harvest', 'From Harvest to Profit', 'harvest.html'], ['beu', 'UniMatch', 'unimatch.html'], ['nsu', 'UniMatch', 'unimatch.html'],
+    ['tie', 'I Tie Myself', 'tie-myself.html'], ['library', 'National Library newspaper archive', 'projects.html?project=library'], ['autism', 'Autism at Work Day, a proposal', 'ideas.html#autism-at-work']]],
+  ['Awards', 'awards', [
+    ['aztuAward', 'Distinction in volunteer service and research', 'experience.html#recognition'], ['aztuCertificate', 'Distinction in volunteer service and research', 'experience.html#recognition'], ['cesd', 'Top 10, Economics Competition', 'experience.html#recognition']]],
+  ['Internships', 'internships', [
+    ['bse', 'Baku Stock Exchange', 'experience.html'], ['abb', 'ABB', 'experience.html'], ['mcdonalds', 'McDonald’s Azerbaijan', 'experience.html'], ['aztech', 'Aztech', 'experience.html']]],
+  ['Events and volunteering', 'events', [
+    ['eyba', 'European Young Bar Association conference', 'leadership.html#digital-safety'], ['judo', 'Judo World Championships, Baku', 'experience.html'], ['regatta', 'President Cup International Regatta', 'experience.html']]],
+  ['School and recommendations', 'school', [
+    ['landau', 'Landau School', 'about.html'], ['english', 'My English teacher', 'about.html#letters'], ['maths', 'My mathematics teacher', 'about.html#letters'], ['aliyev', 'An economics instructor', 'about.html#letters']]]
+];
+
 /* --------------------------------------------------------------------------
    Shared pieces
    -------------------------------------------------------------------------- */
@@ -198,6 +214,8 @@ const docLink = k => ext('assets/documents/' + DOCS[k][0], DOCS[k][1]);
 const docLines = (...keys) => keys.map(k => `<p class="doc">${docLink(k)}<span>${DOCS[k][2]}, ${DOCS[k][3]} (${docKind(DOCS[k][0])})</span></p>`).join('');
 // the list on a project page
 const docList = id => PROJECT_DOCS[id] ? `<section class="docs two" id="documents"><h2>${id === 'regime' ? 'The paper' : 'Supporting document' + (PROJECT_DOCS[id].length > 1 ? 's' : '')}</h2><ul class="ledger">${PROJECT_DOCS[id].map(k => `<li><time>${DOCS[k][3]}</time><div><h3>${docLink(k)}</h3><p class="role">${DOCS[k][2]} (${docKind(DOCS[k][0])})</p><p>${DOCS[k][4]}</p></div></li>`).join('')}</ul></section>` : '';
+// a document as a picture of its first page, for documents.html
+const docCard = ([k, about, url]) => { const [file, title, who, when] = DOCS[k]; return `<li class="doc-card"><a class="doc-open" href="assets/documents/${file}" target="_blank" rel="noopener"><span class="doc-page${/^(aztuCertificate|cesd)$/.test(k) ? ' flat' : ''}"><img src="assets/documents/thumbs/${file.replace(/\.\w+$/, '')}.webp" alt="" loading="lazy" decoding="async"></span><strong>${about}</strong><span class="doc-what">${k === 'regime' ? 'The full paper' : title}</span></a><p>${who}<br>${when}</p><p><a href="${url}">Read more<span class="sr"> about ${about}</span></a></p></li>`; };
 const facts = p => `<dl class="facts">
   <div class="facts-main"><dt>My part</dt><dd>${p.part}</dd></div>
   <div><dt>Role</dt><dd>${p.role}</dd></div>
@@ -318,7 +336,7 @@ const RECOGNITION = [
   ['December 2026', 'Distinction in Volunteer Service and Independent Research', 'Azerbaijan Technical University. For a year of volunteering with the SABAH.city innovation community, and for research on urban mobility in Baku.', 'research.html#urban-mobility', ['aztuAward', 'aztuCertificate']],
   ['August 2026', 'First place, Qusar bootcamp', 'Agrarian Innovation Center. For From Harvest to Profit, with an individual AZN 5,000 prize for each of us.', 'harvest.html', ['harvest']],
   ['2026', 'Youth Foundation grant', 'Azerbaijan Youth Foundation funding for Aramızda.', 'projects.html?project=aramizda'],
-  ['June 2025', 'Top 10, Economics Competition', 'Center for Economic and Social Development (CESD), non-English section.', ''],
+  ['June 2025', 'Top 10, Economics Competition', 'Center for Economic and Social Development (CESD), non-English section.', '', ['cesd']],
   ['2026', 'On national television', 'Presented PortfolioLab AI and MathRoutes on Mədəniyyət TV.', 'portfolio-lab.html']
 ];
 const recognition = () => `<ul class="ledger">${RECOGNITION.map(([d, t, s, u, k]) => `<li><time>${d}</time><div><h3>${u ? `<a href="${u}">${t}</a>` : t}</h3><p>${s}</p>${k ? docLines(...k) : ''}</div></li>`).join('')}</ul>`;
@@ -393,6 +411,9 @@ const PAGES = {
     <div class="wrap">${['regional-archive', 'historical-fitness', 'maaseh'].map((id, i) => { const p = byId(id); return `<section class="block two ${i ? '' : 'first'}" id="${id === 'regional-archive' ? 'digital-archive' : id}"><div><h2>${p.name}</h2></div><div class="prose"><p>${p.story}</p><div class="slot" data-idea="${id}"></div><p><a class="link" href="${p.url}">Open the concept</a></p></div></section>`; }).join('')}
     <section class="block two" id="autism-at-work"><div><h2>Autism at Work Day</h2><p class="muted">A proposal, with Ilyas Taghiyev.</p></div><div class="prose"><p>Ilyas and I proposed a day when autistic job seekers and companies in Baku could meet at Kashalata Café, the inclusive café run by Birge ve Saglam Public Union. Candidates would try short tasks from real jobs, see interview questions in advance, and prepare a one-page profile of their strengths. Whether to disclose a diagnosis would be each person’s own choice.</p><p>The plan includes a free guide in Azerbaijani for employers. Birge ve Saglam supports the initiative with its team’s experience, the café as a place to hold it, and introductions to employers.</p>${docLines('autism')}</div></section>
     <section class="block two" id="spark"><h2>Where ideas get tested: Spark</h2><div class="prose"><p>${byId('spark').story}</p></div></section></div>` },
+
+  'documents.html': { title: 'Documents', dye: 'walnut', motif: 'library', lead: 'Letters, certificates and papers from my projects, internships and school, all in one place.', body: () => `
+    <div class="wrap">${DOC_GROUPS.map(([h, id, list], i) => `<section class="block${i ? '' : ' first'}" id="${id}"><h2>${h}</h2><ul class="doc-grid">${list.map(docCard).join('')}</ul></section>`).join('')}</div>` },
 
   'contact.html': { title: 'Links', dye: 'sky', motif: 'aramizda', lead: 'Demos you can try, code you can read, and pages other people run.', body: () => `
     <div class="wrap">${CONTACT_EMAIL ? `<section class="block first two"><h2>Write to me</h2><div class="prose"><p>I’m glad to hear from researchers, teachers and students, especially about risk models, economic history, or tools for people who are usually left out.</p><p><a class="button" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p></div></section>` : ''}

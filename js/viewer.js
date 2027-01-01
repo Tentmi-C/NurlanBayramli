@@ -6,22 +6,26 @@
    To add a document: put the file in assets/documents/, add it to DOCS, add its
    page shapes (height / width) to SHAPES and, for a PDF, save each page as
    assets/documents/pages/<file name>-<page>.webp
+   For the Documents page, list it in DOC_GROUPS (site.js) and save a small first page
+   as assets/documents/thumbs/<file name>.webp
    Without this script, or without <dialog>, the links open the original file.
    ========================================================================== */
 (function () {
   'use strict';
   const SHAPES = {
     regime: Array(13).fill(1.294), abb: [1.435], aztech: [1.415], bse: [1.413], mcdonalds: [1.415], eyba: [1.495, 1.425], judo: [1.415, 1.415], regatta: [1.414],
-    aztuAward: [1.333], aztuCertificate: [.75], harvest: [1.413, 1.413], tie: [1.372, 1.372], beu: [1.413], nsu: [1.478], library: [1.305],
+    aztuAward: [1.333], aztuCertificate: [.75], cesd: [.707], harvest: [1.413, 1.413], tie: [1.372, 1.372], beu: [1.413], nsu: [1.478], library: [1.305],
     autism: [1.415, 1.415], landau: [1.415], english: [1.415], maths: [1.511, 1.526], aliyev: [1.295]
   };
+  // photos taken at an angle: the viewer shows a squared-up version and links to the photo it came with
+  const SQUARED = { cesd: 'cesd-economics-competition-certificate-1.webp' };
   const DIR = 'assets/documents/', HASH = '#view-', ZOOMS = [1, 1.5, 2, 3];
   if (typeof HTMLDialogElement !== 'function' || !HTMLDialogElement.prototype.showModal) return;
 
   const keyOf = file => Object.keys(DOCS).find(k => DOCS[k][0] === file && SHAPES[k]);
   const keyFromHash = () => { const k = location.hash.startsWith(HASH) ? location.hash.slice(HASH.length) : ''; return Object.prototype.hasOwnProperty.call(SHAPES, k) && DOCS[k] ? k : ''; };
   const isPdf = k => /\.pdf$/.test(DOCS[k][0]);
-  const pageSrc = (k, n) => isPdf(k) ? `${DIR}pages/${DOCS[k][0].slice(0, -4)}-${n}.webp` : DIR + DOCS[k][0];
+  const pageSrc = (k, n) => SQUARED[k] ? `${DIR}pages/${SQUARED[k]}` : isPdf(k) ? `${DIR}pages/${DOCS[k][0].slice(0, -4)}-${n}.webp` : DIR + DOCS[k][0];
 
   const box = document.createElement('dialog');
   box.className = 'viewer'; box.setAttribute('aria-labelledby', 'viewer-title');
@@ -76,7 +80,7 @@
     key = k; page = 1; zoom = 0; sheets.style.setProperty('--zoom', 1);
     $('#viewer-title').textContent = title; $('.viewer-name p').textContent = `${who}, ${when}`;
     scroll.setAttribute('aria-label', `${title}, ${total} ${total > 1 ? 'pages' : 'page'}`);
-    const a = $('.viewer-file'); a.href = DIR + file; a.innerHTML = `Original <span>${kind}</span>`;
+    const a = $('.viewer-file'); a.href = DIR + file; a.innerHTML = SQUARED[k] ? 'Photo <span>before straightening</span>' : `Original <span>${kind}</span>`;
     $('.viewer-pages').hidden = total < 2;
     pick.innerHTML = SHAPES[k].map((s, i) => `<option value="${i + 1}">${i + 1} of ${total}</option>`).join('');
     sheets.innerHTML = SHAPES[k].map((s, i) => `<div class="viewer-sheet${s < 1 ? ' wide' : ''}" style="aspect-ratio:1/${s}"><img src="${pageSrc(k, i + 1)}" alt="" decoding="async"${i ? ' loading="lazy"' : ''}></div>`).join('');
